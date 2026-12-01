@@ -652,3 +652,48 @@ footer{ background:transparent; color:var(--text); padding:60px var(--pad) 40px;
 .footer-links a{ font-family:var(--label); font-size:0.8rem; opacity:0.8; transition:opacity .2s; }
 .footer-links a:hover{ opacity:1; }
 .footer-bottom{ max-width:var(--maxw); margin:2.4rem auto 0; padding-top:1.4rem; border-top:1px solid var(--line); font-family:var(--label); font-size:0.7rem; opacity:0.72; display:flex; justify-content:space-between; flex-wrap:wrap; gap:.6rem; }
+
+/* ============================================================
+   BENNY CHEESECAKE — the same paper, type and rules as other posts
+   ============================================================ */
+.nav-logo { display:flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; }
+.nav-logo img { width:44px; height:44px; object-fit:contain; }
+.benny-post { max-width:76ch; }
+.recipe-figure { margin:2rem 0; max-width:340px; }
+.recipe-figure img { width:100%; height:auto; border-radius:var(--radius); }
+.recipe-figure figcaption { margin-top:.7rem; font-family:var(--label); font-size:.8rem; color:var(--text-dim); }
+.recipe-overview { margin:2.5rem 0 1.4rem; padding:1.5rem 0; border-block:1px solid var(--line); }
+.recipe-overview p:last-child { margin-bottom:0; }
+.recipe-jumps { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; margin:0 0 3rem; font-family:var(--label); font-size:.85rem; color:var(--moss); }
+.recipe-jumps a { padding:.4rem 0; border-bottom:1px solid var(--line-2); }
+.recipe-jumps a:hover { border-color:var(--moss); }
+.recipe-section { margin-top:3rem; padding-top:1.8rem; border-top:1px solid var(--line); scroll-margin-top:110px; }
+.recipe-section h2:first-child { margin:0 0 1.4rem; padding:0; border:0; }
+.recipe-ingredients { display:grid; grid-template-columns:1fr 1.25fr; gap:2.5rem; }
+.recipe-ingredients h3:first-child { margin-top:0; }
+.recipe-ingredients li { padding-block:.25rem; }
+.benny-post #method li, .benny-post #alternate li { margin-bottom:1.25rem; padding-left:.35rem; }
+.benny-post .benny-notes { font-size:.94rem; line-height:1.8; }
+.benny-notes li { padding:.8rem .6rem .8rem .4rem; border-bottom:1px solid var(--line); scroll-margin-top:110px; }
+.benny-notes li:target { background:var(--paper-2); outline:1px solid var(--moss); border-radius:6px; }
+.cake-slides { overflow:hidden; border-radius:var(--radius); background:var(--paper-2); }
+.cake-slide { margin:0; }
+.cake-slide + .cake-slide { margin-top:1rem; }
+.cake-gallery.is-enhanced .cake-slide { margin:0; }
+.cake-slide img { display:block; width:100%; height:auto; }
+.cake-gallery.is-enhanced .cake-slide img { height:min(74vh,720px); min-height:300px; object-fit:contain; }
+.cake-gallery [hidden] { display:none; }
+.cake-gallery-controls { display:flex; align-items:center; justify-content:space-between; padding-top:1rem; font-family:var(--label); font-size:.85rem; }
+.cake-gallery-controls button { width:48px; height:48px; border:1px solid var(--line-2); border-radius:50%; background:transparent; color:var(--moss); font-size:1.4rem; transition:background .2s, color .2s; }
+.cake-gallery-controls button:hover { background:var(--moss); color:var(--paper); }
+@media (max-width:600px) {
+  .recipe-ingredients { grid-template-columns:1fr; gap:1.5rem; }
+  .recipe-figure { max-width:100%; }
+  .recipe-jumps { gap:.4rem 1.1rem; }
+  .cake-gallery.is-enhanced .cake-slide img { height:auto; min-height:0; }
+}
+@media print {
+  .nav, .nav-mobile, .recipe-jumps, .cake-gallery-controls, .post-nav, footer { display:none !important; }
+  .cake-gallery .cake-slide { display:block !important; break-inside:avoid; }
+  .benny-post { max-width:none; }
+}
