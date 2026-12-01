@@ -207,9 +207,10 @@
   .mini.del:hover { background: var(--danger); border-color: var(--danger); color: var(--card); }
   .mini:disabled { opacity: .3; pointer-events: none; }
   .moves { display: flex; gap: 2px; }
-  .div-opts { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: var(--ink-2); }
-  .div-opts label { display: inline-flex; align-items: center; gap: 6px; }
+  .div-opts { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 13px; color: var(--ink-2); }
+  .div-opts label, .boss-and { display: inline-flex; align-items: center; gap: 6px; }
   .div-opts select { width: auto; padding: 5px 8px; font-size: 14px; border-radius: 8px; }
+  .div-opts .mini { width: 26px; height: 26px; font-size: 14px; }
   .rank { width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
   .div-row.role-row { grid-template-columns: 24px 1fr auto auto auto; }
   .div-row.fixed { grid-template-columns: 14px 1fr auto; color: var(--out-ink); }
@@ -321,6 +322,7 @@
   // a division is a role (leadership: President, Treasurer, VP Events…, ranked
   // by its order) or a team (Events, Marketing…) that can report to a role
   const isRole = (d) => d && d.kind === 'role';
+  const bossesOf = (d) => Array.isArray(d && d.reportsTo) ? d.reportsTo : (d && d.reportsTo ? [d.reportsTo] : []);
   const roleish = (name) => /^(president|chair|chairperson|secretary|treasurer|vp|vice[- ]?president)$|\bvp\b|vice[- ]?president|\bhead of\b|\bdirector\b|\bofficer\b/.test(norm(name));
   // a team reports to the role that names it: Events → VP Events
   function guessBoss(d) {
@@ -350,7 +352,8 @@
     S.divisions.forEach(d => { delete d.level; });
     S.divisions.forEach(d => {
       if (d.reportsTo === undefined) d.reportsTo = guessBoss(d);
-      if (isRole(d) || (d.reportsTo && !S.divisions.some(b => b.id === d.reportsTo && isRole(b)))) d.reportsTo = null;
+      if (isRole(d)) { d.reportsTo = []; return; }
+      d.reportsTo = bossesOf(d).filter((id, i, a) => id && a.indexOf(id) === i && S.divisions.some(b => b.id === id && isRole(b)));
     });
     // anyone in a role or team that isn't running that year goes back to "not placed"
     S.execs.forEach(e => {
@@ -475,7 +478,7 @@
     };
     // a stem: the role on top, the teams that report to it hanging below
     const stem = (r, rank) => {
-      const ppl = people(r.id), c = colorOf(r.id), mine = teams.filter(t => t.reportsTo === r.id);
+      const ppl = people(r.id), c = colorOf(r.id), mine = teams.filter(t => bossesOf(t).includes(r.id));
       return `<div class="stem" style="--c:${c};--depth:${Math.ceil(rank / 2)};--rank:${rank}" data-rank="${rank}">
         <section class="role" data-drop="${r.id}"><p class="role-name">${esc(r.name)}</p><div class="role-bubs">${ppl.length ? ppl.map(e => bubble(e, c)).join('') : '<span class="vacant">Vacant</span>'}</div></section>
         ${mine.length ? `<div class="hang">${mine.map(teamBox).join('')}</div>` : ''}</div>`;
@@ -483,7 +486,7 @@
     // rank 0 in the middle; 1 to its left, 2 to its right, 3 further left…
     const order = []; roles.forEach((r, i) => { if (i % 2) order.unshift([r, i]); else order.push([r, i]); });
     const arch = roles.length ? `<div class="arch" id="arch"><div class="arch-inner"><svg class="links" aria-hidden="true"></svg>${order.map(([r, i]) => stem(r, i)).join('')}</div></div>` : '';
-    const loose = teams.filter(t => !roles.some(r => r.id === t.reportsTo));
+    const loose = teams.filter(t => !bossesOf(t).some(id => roles.some(r => r.id === id)));
     const looseHtml = loose.length ? `<div class="loose">${roles.length ? '<p class="loose-h">Teams that report to no one</p>' : ''}<div class="loose-row">${loose.map(teamBox).join('')}</div></div>` : '';
     const none = act.length ? '' : `<div class="empty-note"><p>No roles or teams in the ${LABEL[v].toLowerCase()} team yet.</p><div class="actions" style="justify-content:center"><button class="btn small primary" type="button" data-open-sheet="roles">Add roles</button><button class="btn small" type="button" data-open-sheet="teams">Add teams</button></div></div>`;
     // the bottom: not placed yet | out
@@ -693,13 +696,15 @@
     // whose responsibility each team is now, and whether that changed
     const firsts = (id, y) => S.execs.filter(e => e[y] === id).map(e => e.name.split(/\s+/)[0]);
     const poss = (names) => names.length ? `<b>${esc(listJoin(names))}</b>'s` : 'nobody\'s yet';
-    const resp = S.divisions.filter(d => !isRole(d) && d.new && d.reportsTo).map(d => {
-      const b = S.divisions.find(x => x.id === d.reportsTo); if (!b) return null;
-      const now = firsts(b.id, 'new'), was = d.old && b.old ? firsts(b.id, 'old') : null;
-      if (!d.old) return { mute: false, h: `<b>${esc(d.name)}</b> is new, and ${poss(now)} responsibility (${esc(b.name)}).` };
-      if (was && was.join() === now.join()) return { mute: true, h: `<b>${esc(d.name)}</b> stays ${poss(now)} responsibility (${esc(b.name)}).` };
-      return { mute: false, h: `<b>${esc(d.name)}</b> is now ${poss(now)} responsibility (${esc(b.name)})${was ? `, was ${poss(was)}` : ''}.` };
-    }).filter(Boolean).sort((a, b) => a.mute - b.mute);
+    const resp = S.divisions.filter(d => !isRole(d) && d.new && bossesOf(d).length).flatMap(d =>
+      bossesOf(d).map(bid => {
+        const b = S.divisions.find(x => x.id === bid); if (!b) return null;
+        const now = firsts(b.id, 'new'), was = d.old && b.old ? firsts(b.id, 'old') : null;
+        if (!d.old) return { mute: false, h: `<b>${esc(d.name)}</b> is new, and ${poss(now)} responsibility (${esc(b.name)}).` };
+        if (was && was.join() === now.join()) return { mute: true, h: `<b>${esc(d.name)}</b> stays ${poss(now)} responsibility (${esc(b.name)}).` };
+        return { mute: false, h: `<b>${esc(d.name)}</b> is now ${poss(now)} responsibility (${esc(b.name)})${was ? `, was ${poss(was)}` : ''}.` };
+      })
+    ).filter(Boolean).sort((a, b) => a.mute - b.mute);
     if (resp.length) {
       html += `<h3>Who's responsible</h3><ul class="lines">${resp.map(r => `<li${r.mute ? ' class="mute"' : ''}>${r.h}</li>`).join('')}</ul>`;
       text += '\nWho\'s responsible\n' + resp.map(r => '• ' + r.h.replace(/<[^>]+>/g, '')).join('\n') + '\n';
@@ -765,24 +770,50 @@
   }
   $('btn-roles').addEventListener('click', rolesSheet);
 
-  // ---------- teams: each can report to a role, or to no one ----------
+  // ---------- teams: each can report to up to two roles, or to no one ----------
   function teamsSheet() {
     const teams = S.divisions.filter(d => !isRole(d)), roles = S.divisions.filter(isRole);
-    const rows = teams.map((d, i) => `
+    const bossSelect = (val) => `<select data-boss><option value="">No one</option>${roles.map(b => `<option value="${b.id}" ${val === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>`;
+    const secondBoss = (val) => `<span class="boss-and">and ${bossSelect(val)}<button class="mini" type="button" data-del-boss title="Remove second role" aria-label="Remove second role">×</button></span>`;
+    const rows = teams.map((d, i) => {
+      const bosses = bossesOf(d);
+      return `
       <div class="div-row" data-id="${d.id}" style="--c:${colorOf(d.id)}">
         <span class="sw"></span><input type="text" value="${esc(d.name)}" maxlength="40" data-rename aria-label="Team name">
         ${yearToggles(d)}
         <div class="moves"><button class="mini" type="button" data-up ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button class="mini" type="button" data-down ${i < teams.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button></div>
         <button class="mini del" type="button" data-del aria-label="Delete ${esc(d.name)}">×</button>
-        <div class="div-opts"><label>Reports to <select data-boss><option value="">No one</option>${roles.map(b => `<option value="${b.id}" ${d.reportsTo === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label></div>
-      </div>`).join('');
+        <div class="div-opts"><label>Reports to ${bossSelect(bosses[0] || '')}</label>${bosses.length > 1 ? secondBoss(bosses[1]) : (roles.length > 1 ? '<button class="mini" type="button" data-add-boss title="Add a second role" aria-label="Add a second role">+</button>' : '')}</div>
+      </div>`;
+    }).join('');
     openSheet('Teams', `<p class="fine" style="margin-top:0">Each team hangs under the role it reports to. Some report to no one, like Merch.</p>
       ${rows || '<p class="fine">No teams yet.</p>'}<div class="div-row fixed" style="--c:#9a978f"><span class="sw"></span><span>Out</span><span class="fine">Always there</span></div>
       <form class="add-row" id="add-div"><input type="text" id="add-div-name" maxlength="40" placeholder="Add a team, e.g. Charity"><button class="btn small primary" type="submit">Add team</button></form>
       <p class="fine">A new team starts on for the ${LABEL[S.view].toLowerCase()} team. Tick the other year if it ran then too.</p>`, render);
     $('sheet-body').querySelectorAll('.div-row[data-id]').forEach(row => {
       const d = S.divisions.find(x => x.id === row.dataset.id); wireRow(row, d, teamsSheet);
-      const boss = row.querySelector('[data-boss]'); boss.addEventListener('change', () => { d.reportsTo = boss.value || null; save(); });
+      const opts = row.querySelector('.div-opts');
+      const syncBosses = () => {
+        const vals = [...opts.querySelectorAll('[data-boss]')].map(s => s.value).filter(Boolean);
+        d.reportsTo = vals.filter((id, idx) => vals.indexOf(id) === idx);
+        save();
+      };
+      const wireSecond = () => {
+        const delBtn = opts.querySelector('[data-del-boss]');
+        if (delBtn) delBtn.addEventListener('click', () => { opts.querySelector('.boss-and').remove(); syncBosses(); teamsSheet(); });
+      };
+      opts.querySelectorAll('[data-boss]').forEach(s => s.addEventListener('change', syncBosses));
+      wireSecond();
+      const addBtn = opts.querySelector('[data-add-boss]');
+      if (addBtn) addBtn.addEventListener('click', () => {
+        addBtn.insertAdjacentHTML('beforebegin', secondBoss(''));
+        addBtn.remove();
+        const selects = opts.querySelectorAll('[data-boss]');
+        const s2 = selects[selects.length - 1];
+        s2.addEventListener('change', syncBosses);
+        wireSecond();
+        s2.focus();
+      });
     });
     wireAdd('team', teamsSheet);
   }

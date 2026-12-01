@@ -1,0 +1,3280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calibrated — U.S. Dating Odds Calculator (Correlated Joint Model)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest-deep: #121b10;
+    --forest-mid: #1a2716;
+    --forest-card: #1b2618;
+    --forest-border: #2b3a27;
+    --olive-dark: #2f3b22;
+    --olive-accent: #425230;
+    --olive-muted: #5c6b4a;
+    --cream-bg: #f3ede2;
+    --cream-surface: #ece5d8;
+    --cream-track: #e1d9cb;
+    --cream-hover: #e6dfd1;
+    --text-dark: #2c3721;
+    --text-muted: #6c7260;
+    --text-light: #f3ede2;
+    --text-light-muted: #a9b4a2;
+    --gold-accent: #d4b97a;
+    --coral-warn: #e08a72;
+    --mint-good: #9bd19b;
+    --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--sans);
+    background: var(--forest-deep);
+    color: var(--text-dark);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Header */
+  .topbar {
+    height: 54px;
+    background: var(--forest-deep);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--cream-bg);
+  }
+
+  .brand-tag {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-light-muted);
+    border: 1px solid rgba(243, 237, 226, 0.2);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--cream-bg);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0.86;
+    transition: opacity 0.15s;
+    padding: 6px 2px;
+  }
+
+  .nav-btn:hover {
+    opacity: 1;
+  }
+
+  .nav-btn.outline {
+    border: 1px solid rgba(243, 237, 226, 0.28);
+    border-radius: 4px;
+    padding: 5px 11px;
+  }
+
+  /* Split Layout */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    min-height: calc(100vh - 54px);
+  }
+
+  @media (max-width: 960px) {
+    .app-shell {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Left Cream Marble Panel */
+  .form-panel {
+    background-color: var(--cream-bg);
+    background-image:
+      radial-gradient(ellipse at 18% 12%, rgba(255,255,255,0.65) 0%, transparent 52%),
+      radial-gradient(ellipse at 85% 42%, rgba(215,204,185,0.38) 0%, transparent 55%),
+      radial-gradient(ellipse at 25% 78%, rgba(220,208,188,0.35) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cpath d='M-40 120 Q 140 80 280 190 T 640 160' fill='none' stroke='%23cbbba0' stroke-width='1.1' opacity='0.28'/%3E%3Cpath d='M-20 135 Q 160 95 290 205 T 620 175' fill='none' stroke='%23d7c9b2' stroke-width='0.7' opacity='0.35'/%3E%3Cpath d='M-50 410 Q 120 350 260 440 T 650 380' fill='none' stroke='%23c5b498' stroke-width='1.2' opacity='0.24'/%3E%3Cpath d='M80 -20 Q 170 180 110 340 T 220 630' fill='none' stroke='%23d2c3aa' stroke-width='0.9' opacity='0.26'/%3E%3Cpath d='M430 -30 Q 370 160 460 320 T 390 620' fill='none' stroke='%23c9b99e' stroke-width='0.8' opacity='0.22'/%3E%3C/svg%3E");
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 54px);
+    position: sticky;
+    top: 54px;
+    border-right: 1px solid rgba(47, 59, 34, 0.12);
+  }
+
+  @media (max-width: 960px) {
+    .form-panel {
+      height: auto;
+      position: static;
+    }
+  }
+
+  .form-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 26px 22px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(66, 82, 48, 0.3) transparent;
+  }
+
+  .form-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .form-scroll::-webkit-scrollbar-thumb {
+    background: rgba(66, 82, 48, 0.25);
+    border-radius: 3px;
+  }
+
+  .headline {
+    font-family: var(--serif);
+    font-size: 32px;
+    line-height: 1.12;
+    font-weight: 500;
+    color: var(--olive-accent);
+    margin-bottom: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Control Rows */
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    margin-bottom: 12px;
+  }
+
+  .field-label {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--olive-dark);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .info-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1px solid rgba(66, 82, 48, 0.45);
+    color: var(--olive-muted);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: help;
+    position: relative;
+  }
+
+  .info-dot:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 7px);
+    transform: translateX(-50%);
+    width: 220px;
+    background: var(--forest-deep);
+    color: var(--cream-bg);
+    font-size: 11.5px;
+    line-height: 1.4;
+    font-weight: 400;
+    padding: 8px 10px;
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+    z-index: 100;
+    pointer-events: none;
+    white-space: normal;
+  }
+
+  /* Segmented Pills */
+  .pill-group {
+    display: inline-flex;
+    background: var(--cream-track);
+    padding: 3px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+
+  .pill-btn {
+    border: none;
+    background: transparent;
+    color: #8c9082;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .pill-btn.active {
+    background: #ffffff;
+    color: var(--olive-dark);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .pill-btn:hover:not(.active) {
+    color: var(--olive-dark);
+  }
+
+  /* Dropdowns */
+  .select-wrap {
+    position: relative;
+    width: 176px;
+    flex-shrink: 0;
+  }
+
+  .select-wrap select {
+    width: 100%;
+    appearance: none;
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(66, 82, 48, 0.12);
+    border-radius: 5px;
+    padding: 8px 30px 8px 12px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--olive-dark);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .select-wrap select:hover,
+  .select-wrap select:focus {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(66, 82, 48, 0.35);
+  }
+
+  .select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--olive-muted);
+    border-bottom: 1.5px solid var(--olive-muted);
+    transform: translateY(-65%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  /* Sliders */
+  .slider-block {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    margin-bottom: 12px;
+  }
+
+  .slider-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .slider-val {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--olive-dark);
+    min-width: 68px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .range-dual {
+    position: relative;
+    width: 134px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+  }
+
+  .range-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 2px;
+  }
+
+  .range-fill {
+    position: absolute;
+    height: 3px;
+    background: var(--olive-accent);
+    border-radius: 2px;
+  }
+
+  .range-dual input[type="range"] {
+    position: absolute;
+    width: 100%;
+    height: 22px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: none;
+    pointer-events: none;
+    margin: 0;
+    outline: none;
+  }
+
+  .range-dual input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--olive-accent);
+    border: 2px solid #f7f3eb;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform 0.1s;
+  }
+
+  .range-dual input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.14);
+  }
+
+  .range-dual input[type="range"]::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--olive-accent);
+    border: 2px solid #f7f3eb;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  /* Single Slider */
+  .range-single {
+    position: relative;
+    width: 134px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+  }
+
+  .range-single input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.85);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .range-single input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--olive-accent);
+    border: 2px solid #f7f3eb;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+    cursor: pointer;
+  }
+
+  /* Advanced Preferences Accordion */
+  .adv-toggle {
+    width: 100%;
+    margin: 18px 0 14px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.32);
+    border: 1px solid rgba(66, 82, 48, 0.25);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--olive-dark);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .adv-toggle:hover {
+    background: rgba(255,255,255,0.55);
+  }
+
+  .adv-toggle svg {
+    transition: transform 0.2s ease;
+  }
+
+  .adv-toggle.open svg {
+    transform: rotate(180deg);
+  }
+
+  .adv-body {
+    display: none;
+    padding-top: 6px;
+  }
+
+  .adv-body.open {
+    display: block;
+  }
+
+  .disabled-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* Sticky Form Footer */
+  .form-footer {
+    padding: 14px 26px 18px;
+    background: linear-gradient(to top, var(--cream-bg) 82%, rgba(243,237,226,0));
+    border-top: 1px solid rgba(47, 59, 34, 0.08);
+  }
+
+  .cta-btn {
+    width: 100%;
+    padding: 15px 20px;
+    background: var(--forest-mid);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.16s, transform 0.08s;
+  }
+
+  .cta-btn:hover {
+    background: #23351d;
+  }
+
+  .cta-btn:active {
+    transform: translateY(1px);
+  }
+
+  .source-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--olive-muted);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: var(--sans);
+  }
+
+  /* Right Panel */
+  .stage-panel {
+    position: relative;
+    background: var(--forest-deep);
+    color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 54px);
+    overflow-x: hidden;
+  }
+
+  /* Pre-calculation Floral Canvas View */
+  .intro-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 28px;
+    background:
+      radial-gradient(circle at 25% 25%, rgba(164, 187, 206, 0.35), transparent 55%),
+      radial-gradient(circle at 75% 70%, rgba(227, 202, 169, 0.32), transparent 55%),
+      linear-gradient(155deg, #6b849b 0%, #8aa1b5 38%, #a6b7c2 68%, #d7c9b6 100%);
+    overflow: hidden;
+  }
+
+  .floral-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.94;
+  }
+
+  .intro-center {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    max-width: 520px;
+    text-align: center;
+  }
+
+  .prompt-pill {
+    background: rgba(18, 27, 16, 0.92);
+    backdrop-filter: blur(8px);
+    color: var(--cream-bg);
+    padding: 15px 26px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    font-size: 16px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    box-shadow: 0 20px 44px rgba(10,16,9,0.32);
+  }
+
+  .presets-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .preset-chip {
+    background: rgba(18, 27, 16, 0.78);
+    backdrop-filter: blur(8px);
+    color: var(--cream-bg);
+    border: 1px solid rgba(243, 237, 226, 0.22);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+
+  .preset-chip:hover {
+    background: var(--forest-deep);
+    border-color: var(--gold-accent);
+    transform: translateY(-1px);
+  }
+
+  .intro-bottom-card {
+    position: relative;
+    z-index: 4;
+    margin-top: 38px;
+    background: rgba(18, 27, 16, 0.93);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 16px 22px;
+    max-width: 520px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 20px 44px rgba(10,16,9,0.34);
+  }
+
+  .intro-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    background: rgba(212, 185, 122, 0.14);
+    border: 1px solid rgba(212, 185, 122, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-accent);
+    flex-shrink: 0;
+  }
+
+  .intro-card-copy h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold-accent);
+    margin-bottom: 3px;
+  }
+
+  .intro-card-copy p {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-light-muted);
+  }
+
+  /* Results Stage */
+  .results-stage {
+    display: none;
+    flex-direction: column;
+    padding: 44px 48px 52px;
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .results-stage.visible {
+    display: flex;
+  }
+
+  .intro-stage.hidden {
+    display: none;
+  }
+
+  .results-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .big-pct {
+    font-size: clamp(54px, 7vw, 76px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pct-subtitle {
+    font-size: 16px;
+    color: var(--text-light-muted);
+    margin-top: 8px;
+  }
+
+  .count-pill {
+    margin-top: 20px;
+    background: var(--forest-card);
+    border: 1px solid var(--forest-border);
+    border-radius: 8px;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14.5px;
+    color: var(--text-light-muted);
+  }
+
+  .count-pill strong {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .how-link {
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: none;
+    border: none;
+    color: var(--text-light-muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .how-link:hover {
+    color: #ffffff;
+  }
+
+  /* Naive vs Correlated Comparison Box */
+  .comparison-grid {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .results-stage {
+      padding: 28px 20px 36px;
+    }
+    .comparison-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .compare-card {
+    background: var(--forest-card);
+    border: 1px solid var(--forest-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .compare-card.ours {
+    border-color: rgba(155, 209, 155, 0.4);
+    background: linear-gradient(145deg, rgba(35, 53, 29, 0.65), var(--forest-card));
+  }
+
+  .compare-card.naive {
+    border-color: rgba(224, 138, 114, 0.3);
+  }
+
+  .compare-label {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .compare-card.ours .compare-label { color: var(--mint-good); }
+  .compare-card.naive .compare-label { color: var(--coral-warn); }
+
+  .compare-num {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .compare-sub {
+    font-size: 12px;
+    color: var(--text-light-muted);
+    margin-top: 3px;
+  }
+
+  .factor-banner {
+    margin-top: 10px;
+    padding: 9px 14px;
+    border-radius: 6px;
+    background: rgba(212, 185, 122, 0.1);
+    border: 1px solid rgba(212, 185, 122, 0.25);
+    color: var(--gold-accent);
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Silhouette Grid */
+  .crowd-section {
+    margin-top: 26px;
+  }
+
+  .crowd-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--text-light-muted);
+    margin-bottom: 10px;
+  }
+
+  .crowd-grid {
+    display: grid;
+    grid-template-columns: repeat(36, 1fr);
+    gap: 4px 2px;
+    padding: 6px 0;
+  }
+
+  @media (max-width: 640px) {
+    .crowd-grid {
+      grid-template-columns: repeat(20, 1fr);
+    }
+  }
+
+  .person-icon {
+    width: 100%;
+    height: 17px;
+    display: block;
+  }
+
+  .crowd-verdict {
+    margin-top: 22px;
+    font-size: 18px;
+    font-weight: 500;
+    color: #ffffff;
+  }
+
+  .results-cta-row {
+    margin-top: 18px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .cream-cta {
+    flex: 1;
+    min-width: 220px;
+    padding: 15px 22px;
+    background: var(--cream-bg);
+    color: var(--forest-deep);
+    border: none;
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .cream-cta:hover {
+    background: #ffffff;
+  }
+
+  .secondary-dark-btn {
+    padding: 15px 18px;
+    background: var(--forest-card);
+    color: var(--cream-bg);
+    border: 1px solid var(--forest-border);
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .secondary-dark-btn:hover {
+    border-color: var(--text-light-muted);
+  }
+
+  /* Breakdown Waterfall Table */
+  .breakdown-card {
+    margin-top: 28px;
+    background: var(--forest-card);
+    border: 1px solid var(--forest-border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .breakdown-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--forest-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .breakdown-head h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--cream-bg);
+  }
+
+  .breakdown-head span {
+    font-size: 11.5px;
+    color: var(--text-light-muted);
+  }
+
+  .breakdown-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .breakdown-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-light-muted);
+    border-bottom: 1px solid var(--forest-border);
+    font-weight: 600;
+  }
+
+  .breakdown-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: var(--cream-bg);
+    vertical-align: middle;
+  }
+
+  .breakdown-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .source-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.07);
+    color: var(--text-light-muted);
+    margin-top: 2px;
+  }
+
+  .lift-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lift-pos { background: rgba(155, 209, 155, 0.16); color: var(--mint-good); }
+  .lift-neg { background: rgba(224, 138, 114, 0.16); color: var(--coral-warn); }
+  .lift-neu { background: rgba(255, 255, 255, 0.08); color: var(--text-light-muted); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 14, 8, 0.78);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 200;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--cream-bg);
+    color: var(--text-dark);
+    max-width: 760px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 32px 34px;
+    box-shadow: 0 28px 64px rgba(0,0,0,0.45);
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px;
+    right: 22px;
+    background: none;
+    border: 1px solid rgba(47, 59, 34, 0.2);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    color: var(--olive-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-box h2 {
+    font-family: var(--serif);
+    font-size: 30px;
+    color: var(--olive-accent);
+    margin-bottom: 10px;
+  }
+
+  .modal-box h3 {
+    font-family: var(--serif);
+    font-size: 21px;
+    color: var(--olive-dark);
+    margin: 20px 0 8px;
+  }
+
+  .modal-box p, .modal-box li {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #414a37;
+    margin-bottom: 8px;
+  }
+
+  .modal-box ul {
+    padding-left: 18px;
+  }
+
+  .formula-block {
+    background: var(--forest-deep);
+    color: var(--cream-bg);
+    padding: 16px 18px;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+
+  .corr-matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .corr-pair {
+    background: rgba(255,255,255,0.65);
+    border: 1px solid rgba(66, 82, 48, 0.14);
+    border-radius: 6px;
+    padding: 8px 11px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--cream-bg);
+    color: var(--forest-deep);
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.2s;
+    pointer-events: none;
+    z-index: 300;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="#" class="brand" onclick="resetForm(); return false;">
+    <!-- Sweeping calligraphic wordmark inspired by editorial matchmaker aesthetic -->
+    <svg width="108" height="30" viewBox="0 0 150 40" fill="none" aria-label="Calibrate">
+      <path d="M22 8C10 12 6 24 13 30C20 35 31 28 36 21C38 18 35 16 32 19C29 22 30 27 35 27C39 27 44 22 47 19C45 23 44 27 48 27C52 27 56 22 59 17C61 13 62 7 60 7C58 7 55 15 56 22C57 26 60 27 64 24C67 21 69 17 69 22C69 26 72 27 76 24C80 21 82 14 81 10C80 7 78 12 79 20C80 26 84 27 89 23C93 19 95 16 94 22C93 26 97 27 101 23C105 19 109 17 112 20C114 23 119 25 125 20" stroke="#f3ede2" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="69" cy="12" r="1.3" fill="#d4b97a"/>
+    </svg>
+    <span class="brand-tag">Correlated Joint Model</span>
+  </a>
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="openModal()">Formula &amp; Sources</button>
+    <button class="nav-btn outline" onclick="resetForm()">Reset</button>
+  </div>
+</header>
+
+<main class="app-shell">
+  <!-- LEFT FORM COLUMN -->
+  <aside class="form-panel">
+    <div class="form-scroll">
+      <h1 class="headline" id="formHeadline">What percent of men in the United States meet your standards?</h1>
+
+      <!-- Attracted to -->
+      <div class="field-row">
+        <span class="field-label">I'm attracted to</span>
+        <div class="pill-group" data-key="targetSex">
+          <button type="button" class="pill-btn" data-val="women">Women</button>
+          <button type="button" class="pill-btn active" data-val="men">Men</button>
+        </div>
+      </div>
+
+      <!-- Wants kids -->
+      <div class="field-row">
+        <span class="field-label">Wants kids</span>
+        <div class="pill-group" data-key="wantsKids">
+          <button type="button" class="pill-btn active" data-val="either">Either</button>
+          <button type="button" class="pill-btn" data-val="yes">Yes</button>
+          <button type="button" class="pill-btn" data-val="no">No</button>
+        </div>
+      </div>
+
+      <!-- Age -->
+      <div class="slider-block">
+        <span class="field-label">Age</span>
+        <div class="slider-control">
+          <div class="range-dual" id="ageRangeWrap">
+            <div class="range-track"></div>
+            <div class="range-fill" id="ageFill"></div>
+            <input type="range" id="ageMin" min="18" max="85" value="22" step="1" aria-label="Minimum age">
+            <input type="range" id="ageMax" min="18" max="85" value="42" step="1" aria-label="Maximum age">
+          </div>
+          <span class="slider-val" id="ageVal">22 - 42</span>
+        </div>
+      </div>
+
+      <!-- Height -->
+      <div class="slider-block">
+        <span class="field-label">Height</span>
+        <div class="slider-control">
+          <div class="range-dual" id="heightRangeWrap">
+            <div class="range-track"></div>
+            <div class="range-fill" id="heightFill"></div>
+            <input type="range" id="heightMin" min="56" max="80" value="68" step="1" aria-label="Minimum height in inches">
+            <input type="range" id="heightMax" min="56" max="80" value="80" step="1" aria-label="Maximum height in inches">
+          </div>
+          <span class="slider-val" id="heightVal">5'8"+</span>
+        </div>
+      </div>
+
+      <!-- Minimum Income -->
+      <div class="slider-block">
+        <span class="field-label">Minimum Income</span>
+        <div class="slider-control">
+          <div class="range-single">
+            <input type="range" id="minIncome" min="0" max="300000" value="100000" step="5000" aria-label="Minimum annual income">
+          </div>
+          <span class="slider-val" id="incomeVal">$100,000</span>
+        </div>
+      </div>
+
+      <!-- Ethnicity -->
+      <div class="field-row">
+        <span class="field-label">Ethnicity</span>
+        <div class="select-wrap">
+          <select id="ethnicity">
+            <option value="any">Any</option>
+            <option value="white">White</option>
+            <option value="hispanic">Hispanic / Latino</option>
+            <option value="black">Black / African American</option>
+            <option value="asian">Asian</option>
+            <option value="other">Other / Multiracial</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Hair Color -->
+      <div class="field-row">
+        <span class="field-label">Hair Color</span>
+        <div class="select-wrap">
+          <select id="hairColor">
+            <option value="any">Any</option>
+            <option value="brown">Brown</option>
+            <option value="black">Black</option>
+            <option value="blonde">Blonde</option>
+            <option value="red">Red / Auburn</option>
+            <option value="gray_bald">Gray / Bald</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Eye Color -->
+      <div class="field-row">
+        <span class="field-label">Eye Color</span>
+        <div class="select-wrap">
+          <select id="eyeColor">
+            <option value="any">Any</option>
+            <option value="brown">Brown</option>
+            <option value="blue">Blue</option>
+            <option value="hazel">Hazel</option>
+            <option value="green">Green</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Minimum Education -->
+      <div class="field-row">
+        <span class="field-label">Minimum Education</span>
+        <div class="select-wrap">
+          <select id="minEducation">
+            <option value="any">Any</option>
+            <option value="hs">High School / GED</option>
+            <option value="some_college">Some College / Assoc.</option>
+            <option value="bachelors">Bachelor's Degree</option>
+            <option value="masters">Master's / Prof.</option>
+            <option value="doctorate">Doctorate</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Religion -->
+      <div class="field-row">
+        <span class="field-label">Religion</span>
+        <div class="select-wrap">
+          <select id="religion">
+            <option value="any">Any</option>
+            <option value="christian">Christian (All)</option>
+            <option value="protestant">Protestant</option>
+            <option value="catholic">Catholic</option>
+            <option value="unaffiliated">Agnostic / Atheist / None</option>
+            <option value="jewish">Jewish</option>
+            <option value="muslim">Muslim</option>
+            <option value="hindu">Hindu</option>
+            <option value="buddhist">Buddhist</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Smokes -->
+      <div class="field-row">
+        <span class="field-label">Smokes</span>
+        <div class="select-wrap">
+          <select id="smokes">
+            <option value="any">Any</option>
+            <option value="never" selected>Never</option>
+            <option value="not_current">Not currently</option>
+            <option value="current">Current smoker</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Drinks -->
+      <div class="field-row">
+        <span class="field-label">Drinks</span>
+        <div class="select-wrap">
+          <select id="drinks">
+            <option value="any">Any</option>
+            <option value="never">Never / Abstains</option>
+            <option value="moderate">Light / Moderate</option>
+            <option value="not_heavy">Not heavy drinker</option>
+            <option value="drinks">Drinks alcohol</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Exclude Married -->
+      <div class="field-row">
+        <span class="field-label">Exclude Married</span>
+        <div class="pill-group" data-key="excludeMarried">
+          <button type="button" class="pill-btn active" data-val="yes">Yes</button>
+          <button type="button" class="pill-btn" data-val="no">No</button>
+        </div>
+      </div>
+
+      <!-- Body Type -->
+      <div class="field-row">
+        <span class="field-label">
+          Body type
+          <span class="info-dot" data-tip="CDC NHANES BMI classifications: Not obese (BMI &lt; 30), Healthy weight (BMI 18.5–24.9), Athletic/Fit (regular exercise + non-obese).">i</span>
+        </span>
+        <div class="select-wrap">
+          <select id="bodyType">
+            <option value="any">Any</option>
+            <option value="not_obese" selected>Not obese</option>
+            <option value="healthy_bmi">Healthy weight (BMI &lt; 25)</option>
+            <option value="fit">Fit / Athletic</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ADVANCED PREFERENCES -->
+      <button type="button" class="adv-toggle" id="advToggle">
+        <span>Advanced Preferences</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <div class="adv-body" id="advBody">
+        <div class="field-row">
+          <span class="field-label">
+            Works out
+            <span class="info-dot" data-tip="Meets CDC physical activity guidelines or exercises 2–3+ times/week (~33% of men, higher in ages 18–35). Strongly correlated with BMI, sleep &amp; mental health.">i</span>
+          </span>
+          <div class="pill-group" data-key="worksOut">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            Not depressed
+            <span class="info-dot" data-tip="No current major depressive symptoms (CDC PHQ-9 screening ~90% of men, ~86% of women). Correlates with sleep, exercise, and SES.">i</span>
+          </span>
+          <div class="pill-group" data-key="notDepressed">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            Vapes (past 5 days)
+            <span class="info-dot" data-tip="CDC/Gallup e-cigarette use (~7% overall, ~13% in ages 18–32). Mildly correlated with age &amp; risk habits, NOT mutually exclusive with working out.">i</span>
+          </span>
+          <div class="pill-group" data-key="vapes">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            Healthy teeth
+            <span class="info-dot" data-tip="No untreated dental caries (CDC NHANES ~74% overall, ~90%+ among higher-income, non-smoking adults).">i</span>
+          </span>
+          <div class="pill-group" data-key="healthyTeeth">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">Sleeps at least 8 hours</span>
+          <div class="pill-group" data-key="sleeps8h">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">Employment</span>
+          <div class="select-wrap">
+            <select id="employment">
+              <option value="any">Any</option>
+              <option value="employed">Employed (Any)</option>
+              <option value="fulltime">Employed Full-Time</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">Lives with parents</span>
+          <div class="pill-group" data-key="livesWithParents">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">Owns their home</span>
+          <div class="pill-group" data-key="ownsHome">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            Kids at home
+            <span class="info-dot" data-tip="Children under 18 living in the household (Census CPS). Strongly conditioned on marital status and age.">i</span>
+          </span>
+          <div class="pill-group" data-key="kidsAtHome">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            Living with a partner
+            <span class="info-dot" data-tip="Married spouse or unmarried cohabiting partner. Already ~98% false if you exclude married!">i</span>
+          </span>
+          <div class="pill-group" data-key="livingWithPartner">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            White-collar occupation
+            <span class="info-dot" data-tip="BLS Management, professional, business, financial, or office roles (~60% of workforce, ~82% among Bachelor's+ &amp; $100k+ earners).">i</span>
+          </span>
+          <div class="pill-group" data-key="whiteCollar">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">Lives in a metro area</span>
+          <div class="pill-group" data-key="metroArea">
+            <button type="button" class="pill-btn active" data-val="any">Any</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            Politics
+            <span class="info-dot" data-tip="Pew political typology. Strongly correlated with gun ownership, metro residence, religion, and vegetarianism.">i</span>
+          </span>
+          <div class="select-wrap">
+            <select id="politics">
+              <option value="any">Any</option>
+              <option value="very_liberal">Very Liberal</option>
+              <option value="liberal">Liberal (incl. Very)</option>
+              <option value="lib_mod">Liberal or Moderate</option>
+              <option value="moderate">Moderate</option>
+              <option value="mod_con">Moderate or Conservative</option>
+              <option value="conservative">Conservative (incl. Very)</option>
+              <option value="very_conservative">Very Conservative</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            Practices their religion
+            <span class="info-dot" data-tip="Pew Religious Landscape Study: frequency of religious service attendance, conditioned on religious affiliation.">i</span>
+          </span>
+          <div class="select-wrap">
+            <select id="practicesReligion">
+              <option value="any">Any</option>
+              <option value="regularly">Regularly (Monthly+)</option>
+              <option value="occasionally">Occasionally</option>
+              <option value="rarely">Rarely / Never</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">Smokes weed</span>
+          <div class="pill-group" data-key="smokesWeed">
+            <button type="button" class="pill-btn active" data-val="either">Either</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">Owns a gun</span>
+          <div class="pill-group" data-key="ownsGun">
+            <button type="button" class="pill-btn active" data-val="either">Either</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">Vegetarian</span>
+          <div class="pill-group" data-key="vegetarian">
+            <button type="button" class="pill-btn active" data-val="either">Either</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">Has tattoos</span>
+          <div class="pill-group" data-key="hasTattoos">
+            <button type="button" class="pill-btn active" data-val="either">Either</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            Into astrology
+            <span class="info-dot" data-tip="Pew Research: ~22% of men and ~37% of women believe in or follow astrology.">i</span>
+          </span>
+          <div class="pill-group" data-key="astrology">
+            <button type="button" class="pill-btn active" data-val="either">Either</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">Left-handed</span>
+          <div class="pill-group" data-key="leftHanded">
+            <button type="button" class="pill-btn active" data-val="either">Either</button>
+            <button type="button" class="pill-btn" data-val="yes">Yes</button>
+            <button type="button" class="pill-btn" data-val="no">No</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            Body count
+            <span class="info-dot" data-tip="CDC NSFG lifetime sexual partner distribution (only surveyed reliably for ages 25–49).">i</span>
+          </span>
+          <div id="bodyCountControl">
+            <span class="disabled-note">Set age within 25–49 to use</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <span class="field-label">
+            Must be into
+            <span class="info-dot" data-tip="Gallup 2024 sexual orientation data: straight + bisexual probabilities conditioned on age &amp; sex.">i</span>
+          </span>
+          <div class="pill-group" data-key="mustBeInto">
+            <button type="button" class="pill-btn active" data-val="either">Either</button>
+            <button type="button" class="pill-btn" data-val="men">Men</button>
+            <button type="button" class="pill-btn" data-val="women">Women</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <button type="button" class="cta-btn" id="calcBtn">Let's Find Out</button>
+      <button type="button" class="source-link" onclick="openModal()">
+        Calculated using U.S. Census, CDC, Pew &amp; correlated copula math
+      </button>
+    </div>
+  </aside>
+
+  <!-- RIGHT RESULTS / CANVAS PANEL -->
+  <section class="stage-panel">
+    <!-- PRE-CALCULATION ARTISTIC PANEL -->
+    <div class="intro-stage" id="introStage">
+      <!-- Painterly Classical Floral & Cloud Vector Art -->
+      <svg class="floral-bg" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="cloud1" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f5ece0" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#f5ece0" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="roseCoral" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#f2c4b3"/>
+            <stop offset="55%" stop-color="#d88673"/>
+            <stop offset="100%" stop-color="#9e4d3f"/>
+          </radialGradient>
+          <radialGradient id="roseCream" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fffdf8"/>
+            <stop offset="65%" stop-color="#efe3cf"/>
+            <stop offset="100%" stop-color="#cbb598"/>
+          </radialGradient>
+          <filter id="softPaint" x="-15%" y="-15%" width="130%" height="130%">
+            <feGaussianBlur stdDeviation="2.5"/>
+          </filter>
+        </defs>
+
+        <!-- Billowing baroque clouds -->
+        <ellipse cx="780" cy="810" rx="420" ry="210" fill="url(#cloud1)"/>
+        <ellipse cx="320" cy="790" rx="340" ry="180" fill="url(#cloud1)"/>
+        <ellipse cx="620" cy="640" rx="280" ry="130" fill="url(#cloud1)" opacity="0.5"/>
+
+        <!-- Botanical foliage & stems -->
+        <g opacity="0.88">
+          <path d="M900 440 C830 470 790 520 770 590 C840 570 890 520 900 440Z" fill="#2c3a22"/>
+          <path d="M920 530 C840 530 780 580 755 655 C830 650 900 610 920 530Z" fill="#3a4a2c"/>
+          <path d="M520 120 C560 180 610 210 675 210 C640 155 590 120 520 120Z" fill="#2b3821"/>
+          <path d="M230 620 C290 640 340 690 360 760 C290 735 245 690 230 620Z" fill="#2e3d24"/>
+          <path d="M40 340 C105 320 165 340 205 395 C140 410 80 390 40 340Z" fill="#37472a"/>
+        </g>
+
+        <!-- Painted Roses -->
+        <!-- Top Right Coral Rose -->
+        <g transform="translate(810, 85) scale(1.15)">
+          <circle cx="0" cy="0" r="68" fill="url(#roseCoral)" opacity="0.92"/>
+          <ellipse cx="-24" cy="-14" rx="36" ry="26" fill="#efb9a7" opacity="0.7" transform="rotate(-20)"/>
+          <ellipse cx="20" cy="14" rx="38" ry="25" fill="#b55d4c" opacity="0.65" transform="rotate(25)"/>
+          <ellipse cx="4" cy="-6" rx="22" ry="17" fill="#f7d4c6" opacity="0.82"/>
+          <path d="M-12 -2 C-2 -14 14 -10 12 4 C10 15 -10 14 -12 -2Z" fill="#9a4538" opacity="0.6"/>
+        </g>
+
+        <!-- Upper Center Cream Rose -->
+        <g transform="translate(520, 265) scale(1.2)">
+          <circle cx="0" cy="0" r="62" fill="url(#roseCream)" opacity="0.95"/>
+          <ellipse cx="-20" cy="-18" rx="34" ry="24" fill="#fffdf7" opacity="0.85" transform="rotate(-15)"/>
+          <ellipse cx="22" cy="16" rx="32" ry="22" fill="#d9c6aa" opacity="0.6" transform="rotate(28)"/>
+          <ellipse cx="0" cy="0" rx="20" ry="16" fill="#f8efe0" opacity="0.9"/>
+          <path d="M-9 -4 C-1 -12 10 -8 9 3 C8 11 -7 10 -9 -4Z" fill="#bfa787" opacity="0.55"/>
+        </g>
+
+        <!-- Left Blush Rose -->
+        <g transform="translate(135, 225) scale(1.3)">
+          <circle cx="0" cy="0" r="66" fill="url(#roseCoral)" opacity="0.9"/>
+          <ellipse cx="-26" cy="8" rx="34" ry="26" fill="#f5cab8" opacity="0.75" transform="rotate(14)"/>
+          <ellipse cx="18" cy="-14" rx="35" ry="24" fill="#c9715f" opacity="0.65" transform="rotate(-22)"/>
+          <ellipse cx="-2" cy="-2" rx="21" ry="16" fill="#f9d8ca" opacity="0.85"/>
+        </g>
+
+        <!-- Lower Center Rose -->
+        <g transform="translate(465, 760) scale(1.25)">
+          <circle cx="0" cy="0" r="64" fill="url(#roseCoral)" opacity="0.92"/>
+          <ellipse cx="-18" cy="-18" rx="34" ry="24" fill="#f2c0ae" opacity="0.78" transform="rotate(-24)"/>
+          <ellipse cx="18" cy="16" rx="32" ry="22" fill="#b45848" opacity="0.65" transform="rotate(18)"/>
+          <ellipse cx="0" cy="-3" rx="19" ry="15" fill="#fae1d6" opacity="0.85"/>
+        </g>
+
+        <!-- Right Large White Rose -->
+        <g transform="translate(915, 450) scale(1.35)">
+          <circle cx="0" cy="0" r="70" fill="url(#roseCream)" opacity="0.95"/>
+          <ellipse cx="-22" cy="-15" rx="38" ry="26" fill="#ffffff" opacity="0.85" transform="rotate(-12)"/>
+          <ellipse cx="18" cy="20" rx="36" ry="24" fill="#d7c2a4" opacity="0.65" transform="rotate(20)"/>
+          <ellipse cx="-2" cy="-4" rx="22" ry="16" fill="#fbf4e8" opacity="0.9"/>
+        </g>
+
+        <!-- Floating petals & blossoms -->
+        <g fill="#f5e6d8" opacity="0.85">
+          <ellipse cx="670" cy="135" rx="14" ry="8" transform="rotate(25 670 135)"/>
+          <ellipse cx="290" cy="390" rx="18" ry="10" fill="#e8b2a0" transform="rotate(-18 290 390)"/>
+          <ellipse cx="730" cy="390" rx="13" ry="7" fill="#eab8a8" transform="rotate(35 730 390)"/>
+          <ellipse cx="240" cy="560" rx="16" ry="9" fill="#f9f1e4" transform="rotate(-30 240 560)"/>
+          <ellipse cx="640" cy="640" rx="15" ry="8" fill="#e7ae9c" transform="rotate(14 640 640)"/>
+        </g>
+      </svg>
+
+      <div class="intro-center">
+        <div class="prompt-pill">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9bd19b" stroke-width="2">
+            <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span>Specify your preferences or test a preset below.</span>
+        </div>
+
+        <div class="presets-bar">
+          <button type="button" class="preset-chip" onclick="applyPreset('vapeWorkout')">Test: Vapes + Works Out</button>
+          <button type="button" class="preset-chip" onclick="applyPreset('keeperTrap')">Test: Viral "13 Men" Trap</button>
+          <button type="button" class="preset-chip" onclick="applyPreset('realisticMetro')">Test: High-Standards Metro</button>
+        </div>
+      </div>
+
+      <div class="intro-bottom-card">
+        <div class="intro-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3v18h18"></path>
+            <path d="M7 15l4-4 4 3 5-7"></path>
+          </svg>
+        </div>
+        <div class="intro-card-copy">
+          <h4>Why viral calculators say "only 13 men exist"</h4>
+          <p>Multiplying 15 marginal percentages assumes income, education, health, and age are statistically independent. Here we integrate a <strong>4-factor Gaussian Copula</strong> across age-stratified Census &amp; CDC data.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS STAGE -->
+    <div class="results-stage" id="resultsStage">
+      <div class="results-header">
+        <div>
+          <div class="big-pct" id="bigPct">0.00%</div>
+          <div class="pct-subtitle" id="pctSubtitle">of all men in the United States meet your standards</div>
+        </div>
+        <svg width="88" height="28" viewBox="0 0 150 40" fill="none" opacity="0.82">
+          <path d="M22 8C10 12 6 24 13 30C20 35 31 28 36 21C38 18 35 16 32 19C29 22 30 27 35 27C39 27 44 22 47 19C45 23 44 27 48 27C52 27 56 22 59 17C61 13 62 7 60 7C58 7 55 15 56 22C57 26 60 27 64 24C67 21 69 17 69 22C69 26 72 27 76 24C80 21 82 14 81 10C80 7 78 12 79 20C80 26 84 27 89 23C93 19 95 16 94 22C93 26 97 27 101 23C105 19 109 17 112 20C114 23 119 25 125 20" stroke="#f3ede2" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <div class="count-pill">
+        <span id="countText">That's <strong>0</strong> of <strong>129,275,328</strong> adult American men</span>
+        <span aria-hidden="true">🇺🇸</span>
+      </div>
+
+      <button type="button" class="how-link" onclick="openModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        How we calculate this (Correlated Joint Copula vs. Naive Multiplication)
+      </button>
+
+      <!-- Side-by-Side Comparison -->
+      <div class="comparison-grid">
+        <div class="compare-card ours">
+          <div class="compare-label">
+            <span>Correlated Joint Model</span>
+            <span>OUR MODEL</span>
+          </div>
+          <div class="compare-num" id="oursCount">—</div>
+          <div class="compare-sub" id="oursPct">— of US adult pool</div>
+        </div>
+        <div class="compare-card naive">
+          <div class="compare-label">
+            <span>Naive Independence</span>
+            <span>P(A)·P(B)·P(C)…</span>
+          </div>
+          <div class="compare-num" id="naiveCount">—</div>
+          <div class="compare-sub" id="naivePct">— if traits were multiplied blindly</div>
+        </div>
+      </div>
+
+      <div class="factor-banner" id="factorBanner">
+        <span id="factorMsg">Loading comparison...</span>
+      </div>
+
+      <!-- Crowd Silhouette Grid -->
+      <div class="crowd-section">
+        <div class="crowd-caption">
+          <span id="crowdLegendLeft">Each figure ≈ 1 in 360</span>
+          <span id="crowdLegendRight">Highlighted = matches</span>
+        </div>
+        <div class="crowd-grid" id="crowdGrid"></div>
+      </div>
+
+      <div class="crowd-verdict" id="crowdVerdict">Your match exists. The challenge is finding them.</div>
+
+      <div class="results-cta-row">
+        <button type="button" class="cream-cta" onclick="openModal()">Inspect Formula &amp; Correlations</button>
+        <button type="button" class="secondary-dark-btn" onclick="copyShareSummary()">Copy Breakdown</button>
+      </div>
+
+      <!-- Conditional Waterfall Breakdown -->
+      <div class="breakdown-card">
+        <div class="breakdown-head">
+          <h3>Conditional Filter Breakdown</h3>
+          <span>Marginal vs. Conditional Given Other Preferences</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="breakdown-table">
+            <thead>
+              <tr>
+                <th>Preference</th>
+                <th>US Marginal</th>
+                <th>Conditional</th>
+                <th>Correlation Lift</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- METHODOLOGY & FORMULA MODAL -->
+<div class="modal-backdrop" id="methodModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close modal">&times;</button>
+    <h2>Why Naive Multiplication Fails — and Our Joint Formula</h2>
+    <p>
+      Standard viral dating calculators take each preference's standalone population percentage and multiply them:
+      <code>P(A ∩ B ∩ C) = P(A) × P(B) × P(C)</code>. That only works if every human trait is drawn from independent coin flips.
+      In reality, traits cluster heavily by <strong>age</strong>, <strong>socioeconomic status</strong>, <strong>health habits</strong>, <strong>cultural/political identity</strong>, and <strong>genetics</strong>.
+    </p>
+
+    <h3>1. Age-Sex Stratification First</h3>
+    <p>
+      We partition the U.S. adult population (129,275,328 men; 134,820,000 women, U.S. Census Vintage 2024) by single-year age <code>a ∈ [18, 85]</code>.
+      Instead of multiplying a 25-year-old's age share by the overall adult marriage rate (which includes 70-year-olds), income distribution, homeownership, vaping, and wanting kids are evaluated <em>within</em> each selected age slice.
+    </p>
+
+    <h3>2. Latent 4-Factor Gaussian Copula</h3>
+    <p>
+      Within each age-ethnicity stratum <code>(a, r)</code>, every correlated trait <code>i</code> has an exact marginal threshold <code>τᵢ(a, r) = Φ⁻¹(1 − pᵢ(a, r))</code> and a factor loading vector <code>wᵢ ∈ ℝ⁴</code> across four orthonormal latent axes:
+    </p>
+    <ul>
+      <li><strong>U₁ (Socioeconomic &amp; Urban):</strong> Education, income, white-collar work, employment, homeownership, metro area, healthy teeth, not living with parents.</li>
+      <li><strong>U₂ (Health &amp; Vitality):</strong> Working out, non-obesity, healthy teeth, 8h sleep, mental health, non-smoking, moderate drinking.</li>
+      <li><strong>U₃ (Cultural &amp; Values):</strong> Politics, religious practice, gun ownership, vegetarianism, astrology.</li>
+      <li><strong>U₄ (Lifestyle &amp; Risk):</strong> Vaping, cannabis use, tattoos, higher partner count, heavy drinking.</li>
+    </ul>
+
+    <div class="formula-block">P(∩ᵢ Eᵢ | a, r) = ∫_ℝ⁴ [ ∏ᵢ Φ( (wᵢᵀ u − τᵢ(a,r)) / √(1 − ‖wᵢ‖²) ) ] φ(u) du</div>
+
+    <p>
+      This integral is evaluated deterministically across a <strong>512-point 4D Halton quasi-random normal lattice</strong>.
+      By construction: (a) a single filter reproduces the exact Census/CDC/Pew marginal probability, and (b) any pair of traits shares empirical tetrachoric correlation <code>ρᵢⱼ = wᵢ · wⱼ</code>.
+    </p>
+
+    <h3>3. Exact Conditional Structural Rules</h3>
+    <ul>
+      <li><strong>Hair &amp; Eye Color | Ethnicity &amp; Age:</strong> Conditioned directly on racial/ethnic genetic distributions and male-pattern graying/balding by age.</li>
+      <li><strong>Religious Practice | Affiliation:</strong> Atheists/Agnostics are not assigned the general population's church-attendance rate.</li>
+      <li><strong>Living with Partner | Exclude Married:</strong> Excluding married people already eliminates ~98% of married cohabiters; only unmarried cohabitation (~10–14%) remains.</li>
+      <li><strong>White-Collar &amp; Income | Education &amp; Age:</strong> Linked via both structural probabilities and the U₁ factor.</li>
+    </ul>
+
+    <h3>Active Pairwise Correlations (ρ) in Current Selection</h3>
+    <div class="corr-matrix-grid" id="modalCorrGrid">
+      <div class="corr-pair"><span>Select 2+ preferences to view active correlations</span></div>
+    </div>
+
+    <h3>Primary Public Data Sources</h3>
+    <ul>
+      <li><strong>Population, Age, Ethnicity, Marital Status, Living Arrangements, Homeownership, Education, Metro:</strong> U.S. Census Bureau (Vintage 2024 Population Estimates, CPS ASEC 2023–24, ACS).</li>
+      <li><strong>Personal Income &amp; White-Collar Occupations:</strong> U.S. Census CPS PINC tables &amp; U.S. Bureau of Labor Statistics (BLS).</li>
+      <li><strong>Height, BMI/Obesity, Exercise, Smoking, Vaping, Dental Caries, Sleep, Depression, Sexual Partners:</strong> CDC NHANES, NHIS, BRFSS, and NSFG.</li>
+      <li><strong>Religion, Politics, Gun Ownership, Tattoos, Astrology, Orientation, Cannabis, Vegetarianism:</strong> Pew Research Center (2023–24 Religious Landscape &amp; Social Trends) &amp; Gallup (2024).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied summary to clipboard</div>
+
+<script>
+// ============================================================================
+// 1. DETERMINISTIC 4D HALTON QUASI-RANDOM NORMAL LATTICE (N = 512)
+// ============================================================================
+function halton(index, base) {
+  let result = 0;
+  let f = 1 / base;
+  let i = index;
+  while (i > 0) {
+    result += f * (i % base);
+    i = Math.floor(i / base);
+    f /= base;
+  }
+  return result;
+}
+
+// Acklam's rational approximation for inverse standard normal CDF Φ⁻¹(p)
+function normInv(p) {
+  if (p <= 0) return -6.5;
+  if (p >= 1) return 6.5;
+  const a1 = -3.969683028665376e+01, a2 = 2.209460984245205e+02, a3 = -2.759285104469687e+02;
+  const a4 = 1.383577518672690e+02, a5 = -3.066479806614716e+01, a6 = 2.506628277459239e+00;
+  const b1 = -5.447609879822406e+01, b2 = 1.615858368580409e+02, b3 = -1.556989798598866e+02;
+  const b4 = 6.680131188771972e+01, b5 = -1.328068155288572e+01;
+  const c1 = -7.784894002430293e-03, c2 = -3.223964580411365e-01, c3 = -2.400758277161838e+00;
+  const c4 = -2.549732539343734e+00, c5 = 4.374664141464968e+00, c6 = 2.938163982698783e+00;
+  const d1 = 7.784695709041462e-03, d2 = 3.224671290700398e-01, d3 = 2.445134137142996e+00, d4 = 3.754408661907416e+00;
+  const pLow = 0.02425, pHigh = 1 - pLow;
+  let q, r;
+  if (p < pLow) {
+    q = Math.sqrt(-2 * Math.log(p));
+    return (((((c1*q+c2)*q+c3)*q+c4)*q+c5)*q+c6) / ((((d1*q+d2)*q+d3)*q+d4)*q+1);
+  } else if (p <= pHigh) {
+    q = p - 0.5;
+    r = q * q;
+    return (((((a1*r+a2)*r+a3)*r+a4)*r+a5)*r+a6)*q / (((((b1*r+b2)*r+b3)*r+b4)*r+b5)*r+1);
+  } else {
+    q = Math.sqrt(-2 * Math.log(1 - p));
+    return -(((((c1*q+c2)*q+c3)*q+c4)*q+c5)*q+c6) / ((((d1*q+d2)*q+d3)*q+d4)*q+1);
+  }
+}
+
+// Fast standard normal CDF Φ(x)
+function normCdf(x) {
+  if (x < -7) return 0;
+  if (x > 7) return 1;
+  const sign = x < 0 ? -1 : 1;
+  const z = Math.abs(x) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * z);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+  return 0.5 * (1 + sign * y);
+}
+
+const QUADRATURE_N = 512;
+const HALTON_U = new Float64Array(QUADRATURE_N * 4);
+(function buildHalton() {
+  const primes = [2, 3, 5, 7];
+  for (let m = 0; m < QUADRATURE_N; m++) {
+    for (let d = 0; d < 4; d++) {
+      const h = halton(m + 17, primes[d]); // skip early clustered indices
+      HALTON_U[m * 4 + d] = normInv(Math.min(0.9995, Math.max(0.0005, h)));
+    }
+  }
+})();
+
+// ============================================================================
+// 2. US DEMOGRAPHIC DATA TABLES (CENSUS 2024, CDC NHANES, PEW, GALLUP, BLS)
+// ============================================================================
+const POP_TOTAL = {
+  men: 129275328,   // US Census Vintage 2024 18+ males
+  women: 134820000  // US Census Vintage 2024 18+ females
+};
+
+// Age bracket anchor points (age -> relative density per year of age & sex-specific base curves)
+const AGE_WEIGHTS_RAW = [
+  // [age, menPerYrShare, womenPerYrShare] (normalized below across 18..85)
+  [18, 1.72, 1.62], [21, 1.74, 1.63], [24, 1.75, 1.64], [27, 1.78, 1.68],
+  [30, 1.88, 1.78], [33, 1.92, 1.83], [36, 1.85, 1.78], [40, 1.76, 1.72],
+  [44, 1.68, 1.66], [48, 1.58, 1.58], [53, 1.56, 1.59], [58, 1.58, 1.63],
+  [63, 1.54, 1.62], [68, 1.38, 1.52], [73, 1.12, 1.29], [78, 0.80, 1.00],
+  [85, 0.45, 0.68]
+];
+
+function lerpTable(pts, age) {
+  if (age <= pts[0][0]) return pts[0].slice(1);
+  const last = pts[pts.length - 1];
+  if (age >= last[0]) return last.slice(1);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a0 = pts[i][0], a1 = pts[i + 1][0];
+    if (age >= a0 && age <= a1) {
+      const t = (age - a0) / (a1 - a0);
+      return pts[i].slice(1).map((v, k) => v + t * (pts[i + 1][k + 1] - v));
+    }
+  }
+  return pts[0].slice(1);
+}
+
+// Precompute normalized single-year age weights 18..85
+const AGE_DIST = { men: [], women: [] };
+(function buildAgeDist() {
+  let sumM = 0, sumW = 0;
+  for (let a = 18; a <= 85; a++) {
+    const [m, w] = lerpTable(AGE_WEIGHTS_RAW, a);
+    AGE_DIST.men.push(m);
+    AGE_DIST.women.push(w);
+    sumM += m;
+    sumW += w;
+  }
+  for (let i = 0; i < AGE_DIST.men.length; i++) {
+    AGE_DIST.men[i] /= sumM;
+    AGE_DIST.women[i] /= sumW;
+  }
+})();
+
+// Ethnicity share by age anchor [age, white, hispanic, black, asian, other]
+const ETH_BY_AGE = [
+  [18, 0.51, 0.25, 0.14, 0.062, 0.038],
+  [30, 0.54, 0.22, 0.135, 0.070, 0.035],
+  [45, 0.59, 0.19, 0.125, 0.065, 0.030],
+  [60, 0.67, 0.14, 0.112, 0.054, 0.024],
+  [75, 0.74, 0.10, 0.095, 0.045, 0.020]
+];
+const ETH_KEYS = ['white', 'hispanic', 'black', 'asian', 'other'];
+
+// Height mean (inches) & SD by ethnicity and sex (CDC NHANES)
+const HEIGHT_PARAMS = {
+  men:   { white: [69.7, 2.85], hispanic: [67.4, 2.75], black: [69.4, 2.95], asian: [67.2, 2.65], other: [68.8, 2.85] },
+  women: { white: [64.3, 2.65], hispanic: [62.2, 2.55], black: [64.0, 2.75], asian: [62.0, 2.50], other: [63.4, 2.65] }
+};
+
+// Hair color base distribution (before age graying/balding shift)
+const HAIR_BASE = {
+  white:    { brown: 0.49, black: 0.17, blonde: 0.24, red: 0.06, gray_bald: 0.04 },
+  hispanic: { brown: 0.34, black: 0.61, blonde: 0.02, red: 0.01, gray_bald: 0.02 },
+  black:    { brown: 0.06, black: 0.91, blonde: 0.005, red: 0.005, gray_bald: 0.02 },
+  asian:    { brown: 0.05, black: 0.93, blonde: 0.002, red: 0.001, gray_bald: 0.017 },
+  other:    { brown: 0.36, black: 0.52, blonde: 0.07, red: 0.02, gray_bald: 0.03 }
+};
+
+// Eye color conditional on ethnicity
+const EYE_BY_ETH = {
+  white:    { brown: 0.31, blue: 0.36, hazel: 0.21, green: 0.12 },
+  hispanic: { brown: 0.78, blue: 0.06, hazel: 0.12, green: 0.04 },
+  black:    { brown: 0.93, blue: 0.015, hazel: 0.045, green: 0.01 },
+  asian:    { brown: 0.96, blue: 0.005, hazel: 0.03, green: 0.005 },
+  other:    { brown: 0.70, blue: 0.10, hazel: 0.14, green: 0.06 }
+};
+
+// Age-dependent demographic curves (Census CPS, CDC NHANES, Pew, Gallup)
+function ageRates(age, sex) {
+  const isM = sex === 'men';
+  // Unmarried rate (never married + divorced + widowed)
+  const unmarried = isM
+    ? lerpTable([[18,0.98],[23,0.92],[27,0.75],[32,0.55],[38,0.41],[45,0.35],[55,0.33],[65,0.29],[80,0.34]], age)[0]
+    : lerpTable([[18,0.96],[23,0.88],[27,0.68],[32,0.48],[38,0.37],[45,0.35],[55,0.37],[65,0.42],[80,0.60]], age)[0];
+
+  // Living with parents (Census Families & Living Arrangements)
+  const withParents = isM
+    ? lerpTable([[18,0.72],[22,0.52],[26,0.28],[30,0.17],[35,0.09],[45,0.05],[60,0.02],[80,0.01]], age)[0]
+    : lerpTable([[18,0.68],[22,0.45],[26,0.21],[30,0.12],[35,0.06],[45,0.04],[60,0.02],[80,0.01]], age)[0];
+
+  // Homeownership (personal/household head, Census ACS)
+  const ownsHome = lerpTable([[18,0.04],[24,0.16],[29,0.36],[35,0.54],[42,0.65],[52,0.73],[65,0.79],[80,0.78]], age)[0];
+
+  // Employed (any & full-time, BLS)
+  const employed = isM
+    ? lerpTable([[18,0.48],[23,0.76],[28,0.88],[35,0.90],[45,0.89],[55,0.83],[63,0.56],[70,0.22],[80,0.08]], age)[0]
+    : lerpTable([[18,0.49],[23,0.73],[28,0.79],[35,0.78],[45,0.79],[55,0.74],[63,0.48],[70,0.16],[80,0.05]], age)[0];
+  const fullTime = employed * (isM
+    ? lerpTable([[18,0.42],[24,0.78],[30,0.91],[45,0.93],[60,0.86],[72,0.48]], age)[0]
+    : lerpTable([[18,0.36],[24,0.70],[30,0.81],[45,0.82],[60,0.75],[72,0.40]], age)[0]);
+
+  // Personal income log-normal params (mean log income among positive/all earners + zero-income prob)
+  // Calibrated to Census CPS PINC: all men 18+ ~23% >= $100k, ~11% >= $150k, ~5.5% >= $200k
+  const incMedian = isM
+    ? lerpTable([[18,15000],[22,31000],[26,49000],[32,66000],[40,79000],[48,82000],[56,76000],[64,57000],[72,40000],[82,34000]], age)[0]
+    : lerpTable([[18,13500],[22,27000],[26,42000],[32,52000],[40,58000],[48,59000],[56,53000],[64,41000],[72,29000],[82,25000]], age)[0];
+  const incSigma = isM ? 0.94 : 0.88;
+
+  // Wants kids (among adults, drops sharply after 40)
+  const wantsKids = isM
+    ? lerpTable([[18,0.72],[25,0.70],[32,0.64],[38,0.50],[44,0.30],[52,0.12],[65,0.03]], age)[0]
+    : lerpTable([[18,0.68],[25,0.66],[32,0.58],[38,0.38],[44,0.14],[52,0.03],[65,0.01]], age)[0];
+
+  // Health & habits by age (CDC NHANES / BRFSS)
+  const obese = lerpTable([[18,0.22],[25,0.33],[35,0.41],[45,0.45],[58,0.45],[72,0.38]], age)[0];
+  const healthyBmi = lerpTable([[18,0.47],[25,0.33],[35,0.25],[45,0.22],[58,0.23],[72,0.28]], age)[0];
+  const worksOut = isM
+    ? lerpTable([[18,0.45],[25,0.40],[35,0.35],[45,0.30],[58,0.26],[72,0.21]], age)[0]
+    : lerpTable([[18,0.34],[25,0.31],[35,0.28],[45,0.25],[58,0.22],[72,0.18]], age)[0];
+
+  const currentSmoker = isM
+    ? lerpTable([[18,0.07],[25,0.12],[35,0.16],[45,0.16],[58,0.15],[72,0.08]], age)[0]
+    : lerpTable([[18,0.05],[25,0.09],[35,0.12],[45,0.13],[58,0.12],[72,0.07]], age)[0];
+  const formerSmoker = lerpTable([[18,0.04],[28,0.12],[40,0.20],[55,0.26],[70,0.35]], age)[0];
+
+  const vapes = isM
+    ? lerpTable([[18,0.16],[23,0.15],[28,0.11],[35,0.075],[45,0.045],[58,0.022],[72,0.008]], age)[0]
+    : lerpTable([[18,0.14],[23,0.12],[28,0.085],[35,0.055],[45,0.035],[58,0.018],[72,0.006]], age)[0];
+
+  const weed = isM
+    ? lerpTable([[18,0.26],[24,0.27],[30,0.23],[38,0.18],[48,0.13],[60,0.09],[75,0.04]], age)[0]
+    : lerpTable([[18,0.21],[24,0.21],[30,0.17],[38,0.13],[48,0.09],[60,0.06],[75,0.03]], age)[0];
+
+  const tattoos = isM
+    ? lerpTable([[18,0.22],[25,0.34],[33,0.38],[42,0.34],[52,0.25],[65,0.14],[78,0.07]], age)[0]
+    : lerpTable([[18,0.34],[25,0.52],[33,0.52],[42,0.42],[52,0.28],[65,0.14],[78,0.06]], age)[0];
+
+  const notDepressed = isM
+    ? lerpTable([[18,0.85],[25,0.88],[35,0.90],[50,0.91],[68,0.93]], age)[0]
+    : lerpTable([[18,0.79],[25,0.83],[35,0.86],[50,0.87],[68,0.90]], age)[0];
+
+  const sleeps8h = lerpTable([[18,0.31],[28,0.27],[40,0.26],[55,0.29],[70,0.38]], age)[0];
+  const healthyTeeth = lerpTable([[18,0.78],[28,0.74],[40,0.75],[55,0.73],[70,0.70]], age)[0];
+
+  // Bachelor's+ share by age (Census CPS: younger cohorts have slightly higher college rates until ~24 graduation)
+  const bachPlus = isM
+    ? lerpTable([[18,0.03],[22,0.24],[26,0.37],[35,0.39],[48,0.37],[65,0.34]], age)[0]
+    : lerpTable([[18,0.05],[22,0.31],[26,0.45],[35,0.46],[48,0.42],[65,0.33]], age)[0];
+
+  // Sexual orientation: Gallup 2024 age gradient
+  const nonStraight = isM
+    ? lerpTable([[18,0.12],[25,0.10],[33,0.075],[45,0.05],[60,0.03],[75,0.02]], age)[0]
+    : lerpTable([[18,0.24],[25,0.20],[33,0.14],[45,0.08],[60,0.04],[75,0.025]], age)[0];
+
+  const astrology = isM
+    ? lerpTable([[18,0.28],[26,0.26],[38,0.22],[55,0.18],[70,0.14]], age)[0]
+    : lerpTable([[18,0.46],[26,0.42],[38,0.37],[55,0.31],[70,0.25]], age)[0];
+
+  const liberalShift = lerpTable([[18,-0.25],[28,-0.18],[42,0.0],[58,0.15],[72,0.22]], age)[0]; // + = conservative
+
+  return {
+    unmarried, withParents, ownsHome, employed, fullTime,
+    incMedian, incSigma, wantsKids, obese, healthyBmi, worksOut,
+    currentSmoker, formerSmoker, vapes, weed, tattoos,
+    notDepressed, sleeps8h, healthyTeeth, bachPlus, nonStraight,
+    astrology, liberalShift
+  };
+}
+
+// ============================================================================
+// 3. LATENT FACTOR LOADING VECTORS (U1=SES, U2=Health, U3=Culture, U4=Risk)
+//    Note: Every vector w satisfies ||w||^2 < 0.90 for numerical stability.
+//    Pairwise correlation between trait i and j = dot(w_i, w_j).
+// ============================================================================
+const LOADINGS = {
+  // SES / Career Cluster (U1 dominant)
+  income:       [ 0.74,  0.16,  0.08, -0.05],
+  education:    [ 0.78,  0.12, -0.14, -0.05],
+  whiteCollar:  [ 0.76,  0.06, -0.08, -0.04],
+  employed:     [ 0.56,  0.18,  0.05, -0.10],
+  ownsHome:     [ 0.48,  0.10,  0.22, -0.18],
+  noParents:    [ 0.42,  0.08,  0.10, -0.14],
+  metro:        [ 0.30,  0.04, -0.40,  0.06],
+
+  // Health & Vitality Cluster (U2 dominant, positive overlap with U1)
+  worksOut:     [ 0.20,  0.72,  0.00,  0.02],
+  notObese:     [ 0.22,  0.64, -0.04, -0.08],
+  healthyTeeth: [ 0.46,  0.44,  0.02, -0.18],
+  sleeps8h:     [ 0.08,  0.46,  0.08, -0.16],
+  notDepressed: [ 0.22,  0.50,  0.10, -0.20],
+  nonSmoker:    [ 0.38,  0.42, -0.02, -0.36],
+  moderateDrink:[ 0.14,  0.28,  0.05, -0.45],
+
+  // Cultural & Values Cluster (U3: +Conservative/Traditional, -Liberal/Secular)
+  conservative: [-0.04,  0.00,  0.80, -0.10],
+  religious:    [-0.04,  0.06,  0.72, -0.18],
+  ownsGun:      [-0.04, -0.02,  0.70,  0.14],
+  vegetarian:   [ 0.14,  0.26, -0.34,  0.05],
+  astrology:    [-0.08, -0.04, -0.24,  0.16],
+
+  // Lifestyle / Risk / Social Cluster (U4)
+  vapes:        [-0.18, -0.08, -0.10,  0.62],
+  smokesWeed:   [-0.08, -0.06, -0.32,  0.64],
+  hasTattoos:   [-0.18, -0.02, -0.16,  0.46],
+  highBodyCount:[ 0.04,  0.06, -0.22,  0.54],
+  unmarried:    [-0.14, -0.06, -0.22,  0.34],
+  cohabiting:   [-0.08, -0.04, -0.16,  0.30],
+  kidsAtHome:   [ 0.06,  0.00,  0.28, -0.18],
+  wantsKids:    [ 0.10,  0.10,  0.24, -0.08],
+  height:       [ 0.09,  0.05,  0.02,  0.00],
+  leftHanded:   [ 0.00,  0.00,  0.00,  0.00],
+  intoTarget:   [ 0.00,  0.00,  0.08, -0.06]
+};
+
+function dot(a, b) {
+  return a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
+}
+function residualSD(w) {
+  return Math.sqrt(Math.max(0.08, 1 - dot(w, w)));
+}
+
+// Compute conditional probability P(Z_i > tau | u) given latent vector u and marginal p
+function condProbUpper(p, w, u) {
+  if (p <= 0.0001) return 0.0001;
+  if (p >= 0.9999) return 0.9999;
+  const tau = normInv(1 - p); // P(Z > tau) = p
+  const mu = w[0]*u[0] + w[1]*u[1] + w[2]*u[2] + w[3]*u[3];
+  return normCdf((mu - tau) / residualSD(w));
+}
+
+// Interval probability P(tauLow < Z <= tauHigh | u) where Z ~ N(mu, sd^2)
+function condProbBand(pLowCum, pHighCum, w, u) {
+  const mu = w[0]*u[0] + w[1]*u[1] + w[2]*u[2] + w[3]*u[3];
+  const sd = residualSD(w);
+  const zLow = pLowCum <= 0.00001 ? -7 : normInv(pLowCum);
+  const zHigh = pHighCum >= 0.99999 ? 7 : normInv(pHighCum);
+  return Math.max(0, normCdf((zHigh - mu) / sd) - normCdf((zLow - mu) / sd));
+}
+
+// ============================================================================
+// 4. PREFERENCE STATE & FILTER EXTRACTORS
+// ============================================================================
+const DEFAULT_STATE = {
+  targetSex: 'men',
+  wantsKids: 'either',
+  ageMin: 22,
+  ageMax: 42,
+  heightMin: 68,
+  heightMax: 80,
+  minIncome: 100000,
+  ethnicity: 'any',
+  hairColor: 'any',
+  eyeColor: 'any',
+  minEducation: 'any',
+  religion: 'any',
+  smokes: 'never',
+  drinks: 'any',
+  excludeMarried: 'yes',
+  bodyType: 'not_obese',
+  worksOut: 'any',
+  notDepressed: 'any',
+  vapes: 'any',
+  healthyTeeth: 'any',
+  sleeps8h: 'any',
+  employment: 'any',
+  livesWithParents: 'any',
+  ownsHome: 'any',
+  kidsAtHome: 'any',
+  livingWithPartner: 'any',
+  whiteCollar: 'any',
+  metroArea: 'any',
+  politics: 'any',
+  practicesReligion: 'any',
+  smokesWeed: 'either',
+  ownsGun: 'either',
+  vegetarian: 'either',
+  hasTattoos: 'either',
+  astrology: 'either',
+  leftHanded: 'either',
+  bodyCountMax: 50,
+  mustBeInto: 'either'
+};
+
+let state = { ...DEFAULT_STATE };
+
+// Returns array of active filter evaluators for breakdown & joint calculation
+function getActiveEvaluators(s) {
+  const list = [];
+  const sex = s.targetSex;
+  const isM = sex === 'men';
+
+  // 1. Age (exact Census stratum filter, handled via stratum loop, tracked for waterfall)
+  if (s.ageMin > 18 || s.ageMax < 85) {
+    list.push({
+      id: 'age',
+      label: `Age ${s.ageMin}–${s.ageMax}`,
+      source: 'U.S. Census 2024',
+      loadingKey: null,
+      isStratum: 'age'
+    });
+  }
+
+  // 2. Ethnicity (exact Census stratum filter)
+  if (s.ethnicity !== 'any') {
+    const names = { white:'White', hispanic:'Hispanic/Latino', black:'Black', asian:'Asian', other:'Other/Multiracial' };
+    list.push({
+      id: 'ethnicity',
+      label: `Ethnicity: ${names[s.ethnicity]}`,
+      source: 'U.S. Census 2024',
+      loadingKey: null,
+      isStratum: 'ethnicity'
+    });
+  }
+
+  // 3. Height (conditioned on sex, ethnicity, age shrinkage, slight U1 SES link)
+  if (s.heightMin > 56 || s.heightMax < 80) {
+    list.push({
+      id: 'height',
+      label: `Height ${fmtHeightRange(s.heightMin, s.heightMax)}`,
+      source: 'CDC NHANES',
+      loadingKey: 'height',
+      evalStratum: (a, eth, rates, u) => {
+        const [meanBase, sd] = HEIGHT_PARAMS[sex][eth];
+        const mean = meanBase - Math.max(0, a - 50) * 0.04;
+        const w = LOADINGS.height;
+        const shift = (w[0]*u[0] + w[1]*u[1]) * sd;
+        const effSd = sd * residualSD(w);
+        const lo = s.heightMin <= 56 ? 0 : normCdf((s.heightMin - 0.5 - mean - shift) / effSd);
+        const hi = s.heightMax >= 80 ? 1 : normCdf((s.heightMax + 0.5 - mean - shift) / effSd);
+        return Math.max(0, hi - lo);
+      }
+    });
+  }
+
+  // 4. Hair Color (conditioned on ethnicity & age graying)
+  if (s.hairColor !== 'any') {
+    const hairNames = { brown:'Brown hair', black:'Black hair', blonde:'Blonde hair', red:'Red/Auburn hair', gray_bald:'Gray/Bald' };
+    list.push({
+      id: 'hairColor',
+      label: hairNames[s.hairColor],
+      source: 'Demographic Genetics',
+      loadingKey: null,
+      evalStratum: (a, eth) => {
+        const base = HAIR_BASE[eth];
+        const grayRate = isM
+          ? lerpTable([[18,0.01],[28,0.05],[38,0.16],[48,0.34],[60,0.58],[75,0.78]], a)[0]
+          : lerpTable([[18,0.01],[30,0.03],[42,0.10],[55,0.24],[70,0.45]], a)[0];
+        if (s.hairColor === 'gray_bald') return Math.min(0.95, base.gray_bald + grayRate * (1 - base.gray_bald));
+        const nonGray = 1 - Math.min(0.95, base.gray_bald + grayRate * (1 - base.gray_bald));
+        const origSum = 1 - base.gray_bald;
+        return (base[s.hairColor] / origSum) * nonGray;
+      }
+    });
+  }
+
+  // 5. Eye Color (conditioned on ethnicity)
+  if (s.eyeColor !== 'any') {
+    list.push({
+      id: 'eyeColor',
+      label: `${s.eyeColor[0].toUpperCase() + s.eyeColor.slice(1)} eyes`,
+      source: 'Demographic Genetics',
+      loadingKey: null,
+      evalStratum: (a, eth) => EYE_BY_ETH[eth][s.eyeColor] || 0.01
+    });
+  }
+
+  // 6. Exclude Married
+  if (s.excludeMarried === 'yes') {
+    list.push({
+      id: 'excludeMarried',
+      label: 'Not married',
+      source: 'U.S. Census CPS',
+      loadingKey: 'unmarried',
+      evalStratum: (a, eth, rates, u) => condProbUpper(rates.unmarried, LOADINGS.unmarried, u)
+    });
+  }
+
+  // 7. Living with a partner (structurally linked to Exclude Married!)
+  if (s.livingWithPartner !== 'any') {
+    list.push({
+      id: 'livingWithPartner',
+      label: s.livingWithPartner === 'no' ? 'Not living with partner' : 'Living with partner',
+      source: 'U.S. Census CPS',
+      loadingKey: 'cohabiting',
+      evalStratum: (a, eth, rates, u) => {
+        const cohabUnmarried = lerpTable([[18,0.09],[26,0.16],[34,0.13],[45,0.09],[60,0.05],[75,0.03]], a)[0];
+        if (s.excludeMarried === 'yes') {
+          // Already conditioned on unmarried!
+          const pYes = condProbUpper(cohabUnmarried, LOADINGS.cohabiting, u);
+          return s.livingWithPartner === 'yes' ? pYes : (1 - pYes);
+        } else {
+          // Marginal across married (~98% with partner) + unmarried cohabiting
+          const pMarried = 1 - condProbUpper(rates.unmarried, LOADINGS.unmarried, u);
+          const pCohabUnm = condProbUpper(cohabUnmarried, LOADINGS.cohabiting, u);
+          const pYes = pMarried * 0.98 + (1 - pMarried) * pCohabUnm;
+          return s.livingWithPartner === 'yes' ? pYes : (1 - pYes);
+        }
+      }
+    });
+  }
+
+  // 8. Wants kids
+  if (s.wantsKids !== 'either') {
+    list.push({
+      id: 'wantsKids',
+      label: s.wantsKids === 'yes' ? 'Wants kids' : 'Does not want kids',
+      source: 'Pew / NSFG',
+      loadingKey: 'wantsKids',
+      evalStratum: (a, eth, rates, u) => {
+        const pYes = condProbUpper(rates.wantsKids, LOADINGS.wantsKids, u);
+        return s.wantsKids === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 9. Kids at home (strongly conditioned on married vs unmarried & age)
+  if (s.kidsAtHome !== 'any') {
+    list.push({
+      id: 'kidsAtHome',
+      label: s.kidsAtHome === 'no' ? 'No kids at home' : 'Has kids at home',
+      source: 'U.S. Census CPS',
+      loadingKey: 'kidsAtHome',
+      evalStratum: (a, eth, rates, u) => {
+        const baseMarriedKids = lerpTable([[18,0.22],[26,0.45],[35,0.72],[45,0.62],[55,0.26],[68,0.04]], a)[0];
+        const baseSingleKids = isM
+          ? lerpTable([[18,0.02],[26,0.09],[35,0.16],[45,0.14],[55,0.06],[68,0.01]], a)[0]
+          : lerpTable([[18,0.06],[26,0.22],[35,0.32],[45,0.25],[55,0.08],[68,0.02]], a)[0];
+        let baseP;
+        if (s.excludeMarried === 'yes') {
+          baseP = baseSingleKids;
+        } else {
+          const pUnm = condProbUpper(rates.unmarried, LOADINGS.unmarried, u);
+          baseP = (1 - pUnm) * baseMarriedKids + pUnm * baseSingleKids;
+        }
+        const pYes = condProbUpper(baseP, LOADINGS.kidsAtHome, u);
+        return s.kidsAtHome === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 10. Minimum Income
+  if (s.minIncome > 0) {
+    list.push({
+      id: 'minIncome',
+      label: `Income ≥ $${s.minIncome.toLocaleString()}`,
+      source: 'Census CPS PINC',
+      loadingKey: 'income',
+      evalStratum: (a, eth, rates, u) => {
+        // Eth slight wage multiplier from CPS median differences
+        const ethMult = { white:1.10, asian:1.22, hispanic:0.78, black:0.76, other:0.92 }[eth];
+        const muLog = Math.log(rates.incMedian * ethMult);
+        // Zero/negligible earners fraction (students, retired, disabled)
+        const activeRate = Math.min(0.97, rates.employed + 0.14);
+        const w = LOADINGS.income;
+        const shift = (w[0]*u[0] + w[1]*u[1] + w[2]*u[2] + w[3]*u[3]) * rates.incSigma;
+        const effSd = rates.incSigma * residualSD(w);
+        const z = (Math.log(s.minIncome) - (muLog + shift)) / effSd;
+        // Also higher U1 increases probability of having positive income
+        const pEarner = condProbUpper(activeRate, LOADINGS.employed, u);
+        return pEarner * (1 - normCdf(z));
+      }
+    });
+  }
+
+  // 11. Minimum Education
+  if (s.minEducation !== 'any') {
+    const eduLabels = { hs:'High School+', some_college:'Some College+', bachelors:"Bachelor's+", masters:"Master's/Prof+", doctorate:'Doctorate' };
+    list.push({
+      id: 'minEducation',
+      label: `Education: ${eduLabels[s.minEducation]}`,
+      source: 'U.S. Census CPS',
+      loadingKey: 'education',
+      evalStratum: (a, eth, rates, u) => {
+        const ethScale = { white:1.10, asian:1.52, hispanic:0.55, black:0.72, other:0.95 }[eth];
+        const pBach = Math.min(0.75, rates.bachPlus * ethScale);
+        let pCut = pBach;
+        if (s.minEducation === 'hs') pCut = Math.min(0.96, 0.88 + 0.06 * ethScale);
+        else if (s.minEducation === 'some_college') pCut = Math.min(0.85, pBach + 0.27);
+        else if (s.minEducation === 'masters') pCut = pBach * 0.37;
+        else if (s.minEducation === 'doctorate') pCut = pBach * 0.095;
+        return condProbUpper(pCut, LOADINGS.education, u);
+      }
+    });
+  }
+
+  // 12. Employment
+  if (s.employment !== 'any') {
+    list.push({
+      id: 'employment',
+      label: s.employment === 'fulltime' ? 'Employed Full-Time' : 'Employed',
+      source: 'BLS / CPS',
+      loadingKey: 'employed',
+      evalStratum: (a, eth, rates, u) => {
+        const p = s.employment === 'fulltime' ? rates.fullTime : rates.employed;
+        return condProbUpper(p, LOADINGS.employed, u);
+      }
+    });
+  }
+
+  // 13. White-collar occupation
+  if (s.whiteCollar === 'yes') {
+    list.push({
+      id: 'whiteCollar',
+      label: 'White-collar occupation',
+      source: 'BLS CPS',
+      loadingKey: 'whiteCollar',
+      evalStratum: (a, eth, rates, u) => {
+        const baseWC = isM ? 0.54 : 0.72;
+        return condProbUpper(baseWC, LOADINGS.whiteCollar, u);
+      }
+    });
+  }
+
+  // 14. Lives with parents
+  if (s.livesWithParents !== 'any') {
+    list.push({
+      id: 'livesWithParents',
+      label: s.livesWithParents === 'no' ? 'Does not live with parents' : 'Lives with parents',
+      source: 'U.S. Census',
+      loadingKey: 'noParents',
+      evalStratum: (a, eth, rates, u) => {
+        const pNo = condProbUpper(1 - rates.withParents, LOADINGS.noParents, u);
+        return s.livesWithParents === 'no' ? pNo : (1 - pNo);
+      }
+    });
+  }
+
+  // 15. Owns home
+  if (s.ownsHome !== 'any') {
+    list.push({
+      id: 'ownsHome',
+      label: s.ownsHome === 'yes' ? 'Owns their home' : 'Does not own home',
+      source: 'U.S. Census ACS',
+      loadingKey: 'ownsHome',
+      evalStratum: (a, eth, rates, u) => {
+        const pYes = condProbUpper(rates.ownsHome, LOADINGS.ownsHome, u);
+        return s.ownsHome === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 16. Metro area
+  if (s.metroArea !== 'any') {
+    list.push({
+      id: 'metroArea',
+      label: s.metroArea === 'yes' ? 'Lives in metro area' : 'Non-metro / rural',
+      source: 'U.S. Census',
+      loadingKey: 'metro',
+      evalStratum: (a, eth, rates, u) => {
+        const ethMetro = { white:0.82, hispanic:0.92, black:0.90, asian:0.96, other:0.84 }[eth];
+        const pYes = condProbUpper(ethMetro, LOADINGS.metro, u);
+        return s.metroArea === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 17. Body type
+  if (s.bodyType !== 'any') {
+    const btNames = { not_obese:'Not obese (BMI < 30)', healthy_bmi:'Healthy weight (BMI < 25)', fit:'Fit / Athletic' };
+    list.push({
+      id: 'bodyType',
+      label: btNames[s.bodyType],
+      source: 'CDC NHANES',
+      loadingKey: 'notObese',
+      evalStratum: (a, eth, rates, u) => {
+        let pBase = 1 - rates.obese;
+        if (s.bodyType === 'healthy_bmi') pBase = rates.healthyBmi;
+        if (s.bodyType === 'fit') pBase = rates.healthyBmi * 0.58;
+        return condProbUpper(pBase, LOADINGS.notObese, u);
+      }
+    });
+  }
+
+  // 18. Works out
+  if (s.worksOut !== 'any') {
+    list.push({
+      id: 'worksOut',
+      label: s.worksOut === 'yes' ? 'Works out regularly' : 'Does not work out regularly',
+      source: 'CDC NHIS',
+      loadingKey: 'worksOut',
+      evalStratum: (a, eth, rates, u) => {
+        const pYes = condProbUpper(rates.worksOut, LOADINGS.worksOut, u);
+        return s.worksOut === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 19. Smokes (cigarettes)
+  if (s.smokes !== 'any') {
+    const smNames = { never:'Never smoked', not_current:'Non-smoker (currently)', current:'Current smoker' };
+    list.push({
+      id: 'smokes',
+      label: smNames[s.smokes],
+      source: 'CDC NHIS',
+      loadingKey: 'nonSmoker',
+      evalStratum: (a, eth, rates, u) => {
+        const pNever = Math.max(0.40, 1 - rates.currentSmoker - rates.formerSmoker);
+        const pNotCur = 1 - rates.currentSmoker;
+        if (s.smokes === 'never') return condProbUpper(pNever, LOADINGS.nonSmoker, u);
+        if (s.smokes === 'not_current') return condProbUpper(pNotCur, LOADINGS.nonSmoker, u);
+        return 1 - condProbUpper(pNotCur, LOADINGS.nonSmoker, u);
+      }
+    });
+  }
+
+  // 20. Vapes (past 5 days)
+  if (s.vapes !== 'any') {
+    list.push({
+      id: 'vapes',
+      label: s.vapes === 'yes' ? 'Vapes (past 5 days)' : 'Does not vape',
+      source: 'CDC / Gallup',
+      loadingKey: 'vapes',
+      evalStratum: (a, eth, rates, u) => {
+        const pYes = condProbUpper(rates.vapes, LOADINGS.vapes, u);
+        return s.vapes === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 21. Drinks
+  if (s.drinks !== 'any') {
+    const drNames = { never:'Does not drink alcohol', moderate:'Light / Moderate drinker', not_heavy:'Not a heavy drinker', drinks:'Drinks alcohol' };
+    list.push({
+      id: 'drinks',
+      label: drNames[s.drinks],
+      source: 'NIAAA / NSDUH',
+      loadingKey: 'moderateDrink',
+      evalStratum: (a, eth, rates, u) => {
+        // ~32% abstainer, ~51% light/mod, ~17% heavy/binge (men higher heavy ~20% vs women ~14%)
+        const pAbstain = isM ? 0.29 : 0.36;
+        const pHeavy = isM ? 0.20 : 0.14;
+        if (s.drinks === 'never') return condProbUpper(pAbstain, LOADINGS.moderateDrink, u);
+        if (s.drinks === 'not_heavy') return condProbUpper(1 - pHeavy, LOADINGS.moderateDrink, u);
+        if (s.drinks === 'drinks') return 1 - condProbUpper(pAbstain, LOADINGS.moderateDrink, u);
+        // moderate band: between abstain and heavy
+        return condProbBand(pHeavy, 1 - pAbstain, LOADINGS.moderateDrink, u);
+      }
+    });
+  }
+
+  // 22. Healthy teeth
+  if (s.healthyTeeth === 'yes') {
+    list.push({
+      id: 'healthyTeeth',
+      label: 'Healthy teeth (no untreated caries)',
+      source: 'CDC NHANES',
+      loadingKey: 'healthyTeeth',
+      evalStratum: (a, eth, rates, u) => condProbUpper(rates.healthyTeeth, LOADINGS.healthyTeeth, u)
+    });
+  }
+
+  // 23. Sleeps 8+ hours
+  if (s.sleeps8h === 'yes') {
+    list.push({
+      id: 'sleeps8h',
+      label: 'Sleeps ≥ 8 hours',
+      source: 'CDC BRFSS',
+      loadingKey: 'sleeps8h',
+      evalStratum: (a, eth, rates, u) => condProbUpper(rates.sleeps8h, LOADINGS.sleeps8h, u)
+    });
+  }
+
+  // 24. Not depressed
+  if (s.notDepressed === 'yes') {
+    list.push({
+      id: 'notDepressed',
+      label: 'Not depressed',
+      source: 'CDC NHANES PHQ-9',
+      loadingKey: 'notDepressed',
+      evalStratum: (a, eth, rates, u) => condProbUpper(rates.notDepressed, LOADINGS.notDepressed, u)
+    });
+  }
+
+  // 25. Religion
+  if (s.religion !== 'any') {
+    const relLabels = { christian:'Christian', protestant:'Protestant', catholic:'Catholic', unaffiliated:'Agnostic/Atheist/None', jewish:'Jewish', muslim:'Muslim', hindu:'Hindu', buddhist:'Buddhist' };
+    list.push({
+      id: 'religion',
+      label: `Religion: ${relLabels[s.religion]}`,
+      source: 'Pew Religious Landscape 2024',
+      loadingKey: 'religious',
+      evalStratum: (a, eth, rates, u) => {
+        // Age shifts unaffiliated higher among young adults (~39% at 22 vs ~18% at 70)
+        const youngUnaff = lerpTable([[18,0.40],[30,0.37],[45,0.28],[60,0.21],[75,0.15]], a)[0];
+        const ethRel = {
+          white:    { protestant:0.43, catholic:0.20, unaffiliated:youngUnaff, jewish:0.03, muslim:0.004, hindu:0.002, buddhist:0.008 },
+          hispanic: { protestant:0.24, catholic:0.48, unaffiliated:youngUnaff*0.82, jewish:0.004, muslim:0.003, hindu:0.001, buddhist:0.005 },
+          black:    { protestant:0.62, catholic:0.06, unaffiliated:youngUnaff*0.85, jewish:0.004, muslim:0.025, hindu:0.002, buddhist:0.005 },
+          asian:    { protestant:0.18, catholic:0.16, unaffiliated:youngUnaff*1.12, jewish:0.003, muslim:0.045, hindu:0.16, buddhist:0.11 },
+          other:    { protestant:0.35, catholic:0.18, unaffiliated:youngUnaff*1.05, jewish:0.015, muslim:0.02, hindu:0.01, buddhist:0.02 }
+        }[eth];
+        let pRel = ethRel[s.religion];
+        if (s.religion === 'christian') pRel = ethRel.protestant + ethRel.catholic + 0.02;
+        if (s.religion === 'unaffiliated') return 1 - condProbUpper(1 - pRel, LOADINGS.religious, u);
+        if (s.religion === 'christian' || s.religion === 'protestant' || s.religion === 'catholic') {
+          return condProbUpper(pRel, LOADINGS.religious, u);
+        }
+        return pRel;
+      }
+    });
+  }
+
+  // 26. Practices religion (conditioned directly on selected Religion!)
+  if (s.practicesReligion !== 'any') {
+    const prNames = { regularly:'Practices religion regularly', occasionally:'Practices occasionally', rarely:'Rarely/never practices' };
+    list.push({
+      id: 'practicesReligion',
+      label: prNames[s.practicesReligion],
+      source: 'Pew 2024',
+      loadingKey: 'religious',
+      evalStratum: (a, eth, rates, u) => {
+        // Condition on religion if specified!
+        let pReg = 0.31, pOcc = 0.26;
+        if (s.religion === 'unaffiliated') { pReg = 0.03; pOcc = 0.11; }
+        else if (s.religion === 'christian' || s.religion === 'protestant' || s.religion === 'catholic') { pReg = 0.44; pOcc = 0.32; }
+        else if (s.religion === 'muslim' || s.religion === 'hindu') { pReg = 0.46; pOcc = 0.34; }
+        else if (s.religion === 'jewish') { pReg = 0.26; pOcc = 0.38; }
+        const pRare = 1 - pReg - pOcc;
+        if (s.practicesReligion === 'regularly') return condProbUpper(pReg, LOADINGS.religious, u);
+        if (s.practicesReligion === 'rarely') return 1 - condProbUpper(1 - pRare, LOADINGS.religious, u);
+        return condProbBand(pRare, 1 - pReg, LOADINGS.religious, u);
+      }
+    });
+  }
+
+  // 27. Politics
+  if (s.politics !== 'any') {
+    const polLabels = {
+      very_liberal:'Very Liberal', liberal:'Liberal', lib_mod:'Liberal or Moderate',
+      moderate:'Moderate', mod_con:'Moderate or Conservative', conservative:'Conservative', very_conservative:'Very Conservative'
+    };
+    list.push({
+      id: 'politics',
+      label: `Politics: ${polLabels[s.politics]}`,
+      source: 'Pew / Gallup',
+      loadingKey: 'conservative',
+      evalStratum: (a, eth, rates, u) => {
+        // Eth + gender shifts along conservative continuum (0..1 where higher = conservative)
+        const sexShift = isM ? 0.04 : -0.05;
+        const ethShift = { white:0.06, hispanic:-0.06, black:-0.18, asian:-0.10, other:-0.04 }[eth];
+        const ageS = rates.liberalShift * 0.15;
+        // Baseline shares: VeryLib ~0.10, Lib ~0.18, Mod ~0.36, Con ~0.26, VeryCon ~0.10
+        const shift = sexShift + ethShift + ageS;
+        const cVL = Math.max(0.03, Math.min(0.25, 0.10 - shift * 0.4));
+        const cL  = Math.max(0.08, Math.min(0.30, 0.18 - shift * 0.4));
+        const cVC = Math.max(0.03, Math.min(0.25, 0.10 + shift * 0.4));
+        const cC  = Math.max(0.10, Math.min(0.35, 0.26 + shift * 0.4));
+        const cM  = Math.max(0.20, 1 - cVL - cL - cC - cVC);
+        // Ordered cuts on U3 (Conservative = high U3)
+        const cut1 = cVL;
+        const cut2 = cVL + cL;
+        const cut3 = cut2 + cM;
+        const cut4 = cut3 + cC;
+        if (s.politics === 'very_liberal') return condProbBand(0, cut1, LOADINGS.conservative, u);
+        if (s.politics === 'liberal') return condProbBand(0, cut2, LOADINGS.conservative, u);
+        if (s.politics === 'lib_mod') return condProbBand(0, cut3, LOADINGS.conservative, u);
+        if (s.politics === 'moderate') return condProbBand(cut2, cut3, LOADINGS.conservative, u);
+        if (s.politics === 'mod_con') return condProbUpper(1 - cut2, LOADINGS.conservative, u);
+        if (s.politics === 'conservative') return condProbUpper(1 - cut3, LOADINGS.conservative, u);
+        return condProbUpper(1 - cut4, LOADINGS.conservative, u);
+      }
+    });
+  }
+
+  // 28. Owns a gun
+  if (s.ownsGun !== 'either') {
+    list.push({
+      id: 'ownsGun',
+      label: s.ownsGun === 'yes' ? 'Owns a gun' : 'Does not own a gun',
+      source: 'Pew Research',
+      loadingKey: 'ownsGun',
+      evalStratum: (a, eth, rates, u) => {
+        const baseGun = (isM ? 0.39 : 0.22) * { white:1.18, hispanic:0.65, black:0.78, asian:0.42, other:0.95 }[eth];
+        const pYes = condProbUpper(Math.min(0.75, baseGun), LOADINGS.ownsGun, u);
+        return s.ownsGun === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 29. Smokes weed
+  if (s.smokesWeed !== 'either') {
+    list.push({
+      id: 'smokesWeed',
+      label: s.smokesWeed === 'yes' ? 'Smokes weed' : 'Does not smoke weed',
+      source: 'Gallup / SAMHSA',
+      loadingKey: 'smokesWeed',
+      evalStratum: (a, eth, rates, u) => {
+        const pYes = condProbUpper(rates.weed, LOADINGS.smokesWeed, u);
+        return s.smokesWeed === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 30. Vegetarian
+  if (s.vegetarian !== 'either') {
+    list.push({
+      id: 'vegetarian',
+      label: s.vegetarian === 'yes' ? 'Vegetarian' : 'Not vegetarian',
+      source: 'Gallup',
+      loadingKey: 'vegetarian',
+      evalStratum: (a, eth, rates, u) => {
+        const baseVeg = (isM ? 0.042 : 0.065) * (eth === 'asian' ? 2.2 : 1.0);
+        const pYes = condProbUpper(baseVeg, LOADINGS.vegetarian, u);
+        return s.vegetarian === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 31. Has tattoos
+  if (s.hasTattoos !== 'either') {
+    list.push({
+      id: 'hasTattoos',
+      label: s.hasTattoos === 'yes' ? 'Has tattoos' : 'No tattoos',
+      source: 'Pew 2023',
+      loadingKey: 'hasTattoos',
+      evalStratum: (a, eth, rates, u) => {
+        const pYes = condProbUpper(rates.tattoos, LOADINGS.hasTattoos, u);
+        return s.hasTattoos === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 32. Astrology
+  if (s.astrology !== 'either') {
+    list.push({
+      id: 'astrology',
+      label: s.astrology === 'yes' ? 'Into astrology' : 'Not into astrology',
+      source: 'Pew Research',
+      loadingKey: 'astrology',
+      evalStratum: (a, eth, rates, u) => {
+        const pYes = condProbUpper(rates.astrology, LOADINGS.astrology, u);
+        return s.astrology === 'yes' ? pYes : (1 - pYes);
+      }
+    });
+  }
+
+  // 33. Left-handed
+  if (s.leftHanded !== 'either') {
+    list.push({
+      id: 'leftHanded',
+      label: s.leftHanded === 'yes' ? 'Left-handed' : 'Right-handed',
+      source: 'Population Epidemiology',
+      loadingKey: 'leftHanded',
+      evalStratum: () => s.leftHanded === 'yes' ? (isM ? 0.11 : 0.095) : (isM ? 0.89 : 0.905)
+    });
+  }
+
+  // 34. Body count (active only if age range is within 25..49 and cap < 50)
+  if (s.ageMin >= 25 && s.ageMax <= 49 && s.bodyCountMax < 50) {
+    list.push({
+      id: 'bodyCount',
+      label: `Body count ≤ ${s.bodyCountMax}`,
+      source: 'CDC NSFG (25–49)',
+      loadingKey: 'highBodyCount',
+      evalStratum: (a, eth, rates, u) => {
+        // CDC NSFG median: men ~6.2, women ~4.2, lognormal sigma ~1.12
+        const median = (isM ? 6.2 : 4.2) * (0.85 + 0.008 * (a - 25));
+        const sigma = 1.12;
+        const w = LOADINGS.highBodyCount;
+        const shift = (w[0]*u[0] + w[1]*u[1] + w[2]*u[2] + w[3]*u[3]) * sigma;
+        const effSd = sigma * residualSD(w);
+        const cap = Math.max(0.5, s.bodyCountMax + 0.5);
+        return normCdf((Math.log(cap) - (Math.log(median) + shift)) / effSd);
+      }
+    });
+  }
+
+  // 35. Must be into
+  if (s.mustBeInto !== 'either') {
+    list.push({
+      id: 'mustBeInto',
+      label: `Attracted to ${s.mustBeInto}`,
+      source: 'Gallup 2024',
+      loadingKey: 'intoTarget',
+      evalStratum: (a, eth, rates) => {
+        // Straight + Bisexual share
+        const straight = 1 - rates.nonStraight;
+        const bi = rates.nonStraight * (isM ? 0.42 : 0.62);
+        const sameSexOnly = rates.nonStraight - bi;
+        if (isM) {
+          return s.mustBeInto === 'women' ? (straight + bi) : (sameSexOnly + bi);
+        } else {
+          return s.mustBeInto === 'men' ? (straight + bi) : (sameSexOnly + bi);
+        }
+      }
+    });
+  }
+
+  return list;
+}
+
+// ============================================================================
+// 5. JOINT COPULA SOLVER + NAIVE COMPARISON + CONDITIONAL WATERFALL
+// ============================================================================
+function evaluateJoint(s, evaluators, quadN = QUADRATURE_N, ageStep = 1) {
+  const sex = s.targetSex;
+  const ageWeights = AGE_DIST[sex];
+  // Separate stratum filters (age, ethnicity) from copula evaluators
+  const copulaEvals = evaluators.filter(e => !e.isStratum);
+
+  let totalJointProb = 0;
+
+  for (let a = s.ageMin; a <= s.ageMax; a += ageStep) {
+    let wAge = ageWeights[a - 18];
+    if (ageStep === 2 && a + 1 <= s.ageMax) wAge += ageWeights[a - 17];
+    const rates = ageRates(a, sex);
+    const ethArr = lerpTable(ETH_BY_AGE, a); // [white, hispanic, black, asian, other]
+
+    for (let eIdx = 0; eIdx < ETH_KEYS.length; eIdx++) {
+      const eth = ETH_KEYS[eIdx];
+      if (s.ethnicity !== 'any' && s.ethnicity !== eth) continue;
+      const wStratum = wAge * ethArr[eIdx];
+      if (wStratum <= 0) continue;
+
+      if (copulaEvals.length === 0) {
+        totalJointProb += wStratum;
+        continue;
+      }
+
+      // Integrate over quadN 4D Halton normal points
+      let sumP = 0;
+      for (let m = 0; m < quadN; m++) {
+        const u0 = HALTON_U[m * 4];
+        const u1 = HALTON_U[m * 4 + 1];
+        const u2 = HALTON_U[m * 4 + 2];
+        const u3 = HALTON_U[m * 4 + 3];
+        const u = [u0, u1, u2, u3];
+
+        let prod = 1;
+        for (let k = 0; k < copulaEvals.length; k++) {
+          prod *= copulaEvals[k].evalStratum(a, eth, rates, u);
+          if (prod < 1e-12) break;
+        }
+        sumP += prod;
+      }
+      totalJointProb += wStratum * (sumP / quadN);
+    }
+  }
+
+  return Math.min(1, Math.max(0, totalJointProb));
+}
+
+// Compute each filter's standalone US adult marginal (across all ages 18..85, all ethnicities)
+function evaluateMarginal(s, ev) {
+  return evaluateJoint(stateForPartial(s, [ev]), [ev], 128, 2);
+}
+
+function runCalculation() {
+  const evaluators = getActiveEvaluators(state);
+  const jointProb = evaluateJoint(state, evaluators, QUADRATURE_N, 1);
+
+  // Compute standalone marginals & sequential conditional waterfall
+  const breakdown = [];
+  let naiveProb = 1;
+  let runningJoint = 1;
+  const seqEvals = [];
+
+  for (let i = 0; i < evaluators.length; i++) {
+    const ev = evaluators[i];
+    const marg = evaluateMarginal(state, ev);
+    naiveProb *= marg;
+
+    seqEvals.push(ev);
+    const partialJoint = (i === evaluators.length - 1)
+      ? jointProb
+      : evaluateJoint(stateForPartial(state, seqEvals), seqEvals, 128, 2);
+    const condProb = runningJoint > 1e-12 ? Math.min(1, partialJoint / runningJoint) : 0;
+    runningJoint = partialJoint;
+
+    const lift = marg > 1e-6 ? condProb / marg : 1;
+    breakdown.push({
+      id: ev.id,
+      label: ev.label,
+      source: ev.source,
+      loadingKey: ev.loadingKey,
+      marginal: marg,
+      conditional: condProb,
+      lift
+    });
+  }
+
+  // Note: final evaluateJoint(state, evaluators) is exact full state; ensure consistency
+  const finalJoint = jointProb;
+  const pop = POP_TOTAL[state.targetSex];
+  const oursCount = Math.round(finalJoint * pop);
+  const naiveCount = Math.round(naiveProb * pop);
+
+  renderResults({
+    jointProb: finalJoint,
+    naiveProb,
+    oursCount,
+    naiveCount,
+    pop,
+    breakdown,
+    evaluators
+  });
+}
+
+function stateForPartial(fullState, activeSubset) {
+  const activeIds = new Set(activeSubset.map(e => e.id));
+  return {
+    ...fullState,
+    ageMin: activeIds.has('age') ? fullState.ageMin : 18,
+    ageMax: activeIds.has('age') ? fullState.ageMax : 85,
+    ethnicity: activeIds.has('ethnicity') ? fullState.ethnicity : 'any',
+    excludeMarried: activeIds.has('excludeMarried') ? fullState.excludeMarried : 'no'
+  };
+}
+
+// ============================================================================
+// 6. UI RENDERING & INTERACTIONS
+// ============================================================================
+let lastResult = null;
+
+function fmtPct(p) {
+  const pct = p * 100;
+  if (pct >= 10) return pct.toFixed(1) + '%';
+  if (pct >= 1) return pct.toFixed(2) + '%';
+  if (pct >= 0.01) return pct.toFixed(2) + '%';
+  if (pct >= 0.0001) return pct.toFixed(4) + '%';
+  return pct.toFixed(5) + '%';
+}
+
+function fmtHeight(inches) {
+  const ft = Math.floor(inches / 12);
+  const inc = inches % 12;
+  return `${ft}'${inc}"`;
+}
+
+function fmtHeightRange(minH, maxH) {
+  if (minH <= 56 && maxH >= 80) return 'Any';
+  if (maxH >= 80) return `${fmtHeight(minH)}+`;
+  if (minH <= 56) return `≤ ${fmtHeight(maxH)}`;
+  return `${fmtHeight(minH)} - ${fmtHeight(maxH)}`;
+}
+
+function renderResults(res) {
+  lastResult = res;
+  document.getElementById('introStage').classList.add('hidden');
+  document.getElementById('resultsStage').classList.add('visible');
+
+  const noun = state.targetSex === 'men' ? 'men' : 'women';
+  document.getElementById('bigPct').textContent = fmtPct(res.jointProb);
+  document.getElementById('pctSubtitle').textContent = `of all ${noun} in the United States meet your standards`;
+  document.getElementById('countText').innerHTML = `That's <strong>${res.oursCount.toLocaleString()}</strong> of <strong>${res.pop.toLocaleString()}</strong> adult American ${noun}`;
+
+  document.getElementById('oursCount').textContent = `${res.oursCount.toLocaleString()} ${noun}`;
+  document.getElementById('oursPct').textContent = `${fmtPct(res.jointProb)} of US adult ${noun}`;
+
+  document.getElementById('naiveCount').textContent = `${res.naiveCount.toLocaleString()} ${noun}`;
+  document.getElementById('naivePct').textContent = `${fmtPct(res.naiveProb)} if multiplied blindly`;
+
+  const banner = document.getElementById('factorBanner');
+  const ratio = res.naiveProb > 1e-12 ? res.jointProb / res.naiveProb : 1;
+  if (res.evaluators.length <= 1) {
+    banner.style.display = 'none';
+  } else {
+    banner.style.display = 'flex';
+    if (ratio >= 1.15) {
+      document.getElementById('factorMsg').innerHTML =
+        `<strong>Correlation correction:</strong> Naive multiplication underestimates your actual dating pool by <strong>${ratio >= 10 ? ratio.toFixed(0) : ratio.toFixed(1)}×</strong> because your preferences cluster together.`;
+    } else if (ratio <= 0.88) {
+      const inv = 1 / ratio;
+      document.getElementById('factorMsg').innerHTML =
+        `<strong>Anti-correlation correction:</strong> Your preferences pull in slightly opposite demographic directions (<strong>${inv.toFixed(1)}×</strong> smaller than naive multiplication).`;
+    } else {
+      document.getElementById('factorMsg').innerHTML =
+        `<strong>Near-independent mix:</strong> Your selected criteria have minimal net overlap (${ratio.toFixed(2)}× vs. naive multiplication).`;
+    }
+  }
+
+  renderCrowdGrid(res.jointProb);
+  renderVerdict(res.oursCount, noun);
+  renderBreakdownTable(res.breakdown);
+  renderModalCorrelations(res.evaluators);
+}
+
+function renderCrowdGrid(prob) {
+  const grid = document.getElementById('crowdGrid');
+  const totalIcons = 360; // 36 cols x 10 rows
+  // Dynamic scale if < 1 icon out of 360
+  let scaleDenom = totalIcons;
+  let scaleLabel = `Each figure ≈ 1 in ${totalIcons} adults`;
+  if (prob > 0 && prob * totalIcons < 0.7) {
+    scaleDenom = 10000;
+    scaleLabel = `Zoomed view: ${Math.max(1, Math.round(prob * 10000))} in 10,000 (shown out of 360 sample)`;
+  }
+  const litCount = prob <= 0 ? 0 : Math.min(totalIcons, Math.max(1, Math.round(prob * totalIcons)));
+  document.getElementById('crowdLegendLeft').textContent = scaleLabel;
+  document.getElementById('crowdLegendRight').textContent =
+    prob * totalIcons < 1 && prob > 0
+      ? `~1 in ${Math.round(1 / prob).toLocaleString()} adults`
+      : `${litCount} of ${totalIcons} highlighted`;
+
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < totalIcons; i++) {
+    const isLit = i < litCount;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 16 28');
+    svg.setAttribute('class', 'person-icon');
+    const color = isLit ? '#f3ede2' : '#2b3926';
+    svg.innerHTML = `<circle cx="8" cy="4.2" r="3" fill="${color}"/><path d="M3.2 10.5C3.2 8.8 4.8 8 8 8s4.8.8 4.8 2.5v6.5h-1.8v9.5H8.8V18H7.2v8.5H5v-9.5H3.2v-6.5z" fill="${color}"/>`;
+    frag.appendChild(svg);
+  }
+  grid.innerHTML = '';
+  grid.appendChild(frag);
+}
+
+function renderVerdict(count, noun) {
+  const el = document.getElementById('crowdVerdict');
+  if (count > 5000000) el.textContent = `A wide pool — millions of ${noun} across the U.S. fit your criteria.`;
+  else if (count > 250000) el.textContent = 'Your match exists. A sizable pool nationwide.';
+  else if (count > 10000) el.textContent = 'Your match exists. The challenge is finding them.';
+  else if (count > 500) el.textContent = 'A very selective niche — they exist, mostly in specific metro hubs.';
+  else el.textContent = 'Extremely rare combination — consider relaxing 1 or 2 filters.';
+}
+
+function renderBreakdownTable(rows) {
+  const tbody = document.getElementById('breakdownBody');
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-light-muted);">No filters applied — 100% of U.S. adults match.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    let liftClass = 'lift-neu', liftText = '1.00×';
+    if (r.lift >= 1.07) { liftClass = 'lift-pos'; liftText = `${r.lift.toFixed(2)}×`; }
+    else if (r.lift <= 0.93) { liftClass = 'lift-neg'; liftText = `${r.lift.toFixed(2)}×`; }
+    return `
+      <tr>
+        <td>
+          <div><strong>${r.label}</strong></div>
+          <span class="source-tag">${r.source}</span>
+        </td>
+        <td>${fmtPct(r.marginal)}</td>
+        <td>${fmtPct(r.conditional)}</td>
+        <td><span class="lift-badge ${liftClass}">${liftText}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderModalCorrelations(evaluators) {
+  const grid = document.getElementById('modalCorrGrid');
+  const keys = evaluators.filter(e => e.loadingKey && LOADINGS[e.loadingKey]);
+  const pairs = [];
+  for (let i = 0; i < keys.length; i++) {
+    for (let j = i + 1; j < keys.length; j++) {
+      if (keys[i].loadingKey === keys[j].loadingKey) continue;
+      const rho = dot(LOADINGS[keys[i].loadingKey], LOADINGS[keys[j].loadingKey]);
+      if (Math.abs(rho) >= 0.08) {
+        pairs.push({ a: keys[i].label, b: keys[j].label, rho });
+      }
+    }
+  }
+  pairs.sort((x, y) => Math.abs(y.rho) - Math.abs(x.rho));
+  if (pairs.length === 0) {
+    grid.innerHTML = `<div class="corr-pair"><span>No strong pairwise copula correlations (|ρ| ≥ 0.08) among currently active filters.</span></div>`;
+    return;
+  }
+  grid.innerHTML = pairs.slice(0, 12).map(p => {
+    const sign = p.rho > 0 ? '+' : '';
+    const col = p.rho > 0 ? '#2f5d2f' : '#8b3a2b';
+    return `<div class="corr-pair"><span>${p.a} × ${p.b}</span><strong style="color:${col}">${sign}${p.rho.toFixed(2)}</strong></div>`;
+  }).join('');
+}
+
+// ============================================================================
+// 7. CONTROL WIRING & PRESETS
+// ============================================================================
+function syncSlidersUI() {
+  // Age
+  let aMin = parseInt(document.getElementById('ageMin').value, 10);
+  let aMax = parseInt(document.getElementById('ageMax').value, 10);
+  if (aMin > aMax) { [aMin, aMax] = [aMax, aMin]; }
+  state.ageMin = aMin;
+  state.ageMax = aMax;
+  document.getElementById('ageVal').textContent = `${aMin} - ${aMax}`;
+  const aL = ((aMin - 18) / (85 - 18)) * 100;
+  const aR = ((aMax - 18) / (85 - 18)) * 100;
+  document.getElementById('ageFill').style.left = aL + '%';
+  document.getElementById('ageFill').style.width = (aR - aL) + '%';
+
+  // Height
+  let hMin = parseInt(document.getElementById('heightMin').value, 10);
+  let hMax = parseInt(document.getElementById('heightMax').value, 10);
+  if (hMin > hMax) { [hMin, hMax] = [hMax, hMin]; }
+  state.heightMin = hMin;
+  state.heightMax = hMax;
+  document.getElementById('heightVal').textContent = fmtHeightRange(hMin, hMax);
+  const hL = ((hMin - 56) / (80 - 56)) * 100;
+  const hR = ((hMax - 56) / (80 - 56)) * 100;
+  document.getElementById('heightFill').style.left = hL + '%';
+  document.getElementById('heightFill').style.width = (hR - hL) + '%';
+
+  // Income
+  const inc = parseInt(document.getElementById('minIncome').value, 10);
+  state.minIncome = inc;
+  document.getElementById('incomeVal').textContent = inc >= 300000 ? '$300,000+' : `$${inc.toLocaleString()}`;
+
+  // Body Count eligibility (25-49)
+  const bcWrap = document.getElementById('bodyCountControl');
+  if (aMin >= 25 && aMax <= 49) {
+    if (!document.getElementById('bodyCountSlider')) {
+      bcWrap.innerHTML = `
+        <div class="slider-control">
+          <div class="range-single" style="width:110px;">
+            <input type="range" id="bodyCountSlider" min="1" max="50" value="${state.bodyCountMax}" step="1">
+          </div>
+          <span class="slider-val" id="bodyCountVal" style="min-width:52px;">${state.bodyCountMax >= 50 ? 'Any' : '≤ ' + state.bodyCountMax}</span>
+        </div>
+      `;
+      document.getElementById('bodyCountSlider').addEventListener('input', e => {
+        state.bodyCountMax = parseInt(e.target.value, 10);
+        document.getElementById('bodyCountVal').textContent = state.bodyCountMax >= 50 ? 'Any' : '≤ ' + state.bodyCountMax;
+        liveUpdateIfVisible();
+      });
+    }
+  } else {
+    bcWrap.innerHTML = `<span class="disabled-note">Set age within 25–49 to use</span>`;
+  }
+}
+
+function updateHeadline() {
+  const noun = state.targetSex === 'men' ? 'men' : 'women';
+  document.getElementById('formHeadline').textContent =
+    `What percent of ${noun} in the United States meet your standards?`;
+}
+
+let liveTimer = null;
+function liveUpdateIfVisible() {
+  if (document.getElementById('resultsStage').classList.contains('visible')) {
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(runCalculation, 65);
+  }
+}
+
+// Wire pill groups
+document.querySelectorAll('.pill-group').forEach(group => {
+  const key = group.dataset.key;
+  group.querySelectorAll('.pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      group.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state[key] = btn.dataset.val;
+      if (key === 'targetSex') updateHeadline();
+      liveUpdateIfVisible();
+    });
+  });
+});
+
+// Wire selects
+const SELECT_IDS = ['ethnicity','hairColor','eyeColor','minEducation','religion','smokes','drinks','bodyType','employment','politics','practicesReligion'];
+SELECT_IDS.forEach(id => {
+  document.getElementById(id).addEventListener('change', e => {
+    state[id] = e.target.value;
+    liveUpdateIfVisible();
+  });
+});
+
+// Wire sliders
+['ageMin','ageMax','heightMin','heightMax','minIncome'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    syncSlidersUI();
+    liveUpdateIfVisible();
+  });
+});
+
+// Accordion
+document.getElementById('advToggle').addEventListener('click', () => {
+  document.getElementById('advToggle').classList.toggle('open');
+  document.getElementById('advBody').classList.toggle('open');
+});
+
+// CTA
+document.getElementById('calcBtn').addEventListener('click', runCalculation);
+
+function syncDOMFromState() {
+  document.getElementById('ageMin').value = state.ageMin;
+  document.getElementById('ageMax').value = state.ageMax;
+  document.getElementById('heightMin').value = state.heightMin;
+  document.getElementById('heightMax').value = state.heightMax;
+  document.getElementById('minIncome').value = state.minIncome;
+  SELECT_IDS.forEach(id => { document.getElementById(id).value = state[id]; });
+  document.querySelectorAll('.pill-group').forEach(group => {
+    const key = group.dataset.key;
+    group.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.val === state[key]);
+    });
+  });
+  updateHeadline();
+  syncSlidersUI();
+}
+
+function resetForm() {
+  state = { ...DEFAULT_STATE };
+  syncDOMFromState();
+  document.getElementById('resultsStage').classList.remove('visible');
+  document.getElementById('introStage').classList.remove('hidden');
+}
+
+function applyPreset(name) {
+  state = { ...DEFAULT_STATE };
+  if (name === 'vapeWorkout') {
+    state.ageMin = 22; state.ageMax = 35;
+    state.minIncome = 0; state.smokes = 'any'; state.bodyType = 'any';
+    state.excludeMarried = 'yes';
+    state.worksOut = 'yes';
+    state.vapes = 'yes';
+    document.getElementById('advToggle').classList.add('open');
+    document.getElementById('advBody').classList.add('open');
+  } else if (name === 'keeperTrap') {
+    state.ageMin = 24; state.ageMax = 38;
+    state.heightMin = 70; state.heightMax = 80;
+    state.minIncome = 150000;
+    state.minEducation = 'bachelors';
+    state.smokes = 'never';
+    state.excludeMarried = 'yes';
+    state.bodyType = 'not_obese';
+    state.worksOut = 'yes';
+    state.notDepressed = 'yes';
+    state.vapes = 'no';
+    state.healthyTeeth = 'yes';
+    state.employment = 'fulltime';
+    state.livesWithParents = 'no';
+    state.whiteCollar = 'yes';
+    state.metroArea = 'yes';
+    state.mustBeInto = 'women';
+    document.getElementById('advToggle').classList.add('open');
+    document.getElementById('advBody').classList.add('open');
+  } else if (name === 'realisticMetro') {
+    state.ageMin = 25; state.ageMax = 38;
+    state.heightMin = 68; state.heightMax = 80;
+    state.minIncome = 90000;
+    state.minEducation = 'bachelors';
+    state.smokes = 'not_current';
+    state.excludeMarried = 'yes';
+    state.bodyType = 'not_obese';
+    state.worksOut = 'yes';
+    state.healthyTeeth = 'yes';
+    state.metroArea = 'yes';
+  }
+  syncDOMFromState();
+  runCalculation();
+}
+
+function openModal() {
+  document.getElementById('methodModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('methodModal').classList.remove('open');
+}
+
+function copyShareSummary() {
+  if (!lastResult) return;
+  const noun = state.targetSex === 'men' ? 'men' : 'women';
+  const ratio = lastResult.naiveProb > 1e-12 ? (lastResult.jointProb / lastResult.naiveProb).toFixed(1) : '1.0';
+  const txt = [
+    `Correlated U.S. Dating Odds (${noun}): ${fmtPct(lastResult.jointProb)} (${lastResult.oursCount.toLocaleString()} of ${lastResult.pop.toLocaleString()})`,
+    `Naive Multiplication Estimate: ${fmtPct(lastResult.naiveProb)} (${lastResult.naiveCount.toLocaleString()}) — off by ${ratio}x`,
+    `Filters: ${lastResult.evaluators.map(e => e.label).join(', ')}`
+  ].join('\n');
+  navigator.clipboard?.writeText(txt).then(() => {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  });
+}
+
+// Init
+syncDOMFromState();
+</script>
+</body>
+</html>
