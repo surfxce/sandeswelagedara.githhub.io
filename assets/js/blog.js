@@ -18,6 +18,10 @@
    point `href` at it.
 */
 const POSTS = [
+  { tag:'Series', title:'Hobby Series',
+    excerpt:'Notes and lessons from things I’m learning outside of uni — baking, cooking, and whatever else sticks.',
+    date:'November 2026', href:'hobby-series/' },
+
   { tag:'Recipe', title:'Benny Cheesecake',
     excerpt:'What could be better than a chocolate cheesecake? How about a pentuple chocolate cheesecake? Beautifully marbled throughout and slices cleanly. Yeah, enough said.',
     date:'November 2026', href:'benny-cheesecake/' },
