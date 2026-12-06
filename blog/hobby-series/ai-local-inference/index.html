@@ -68,6 +68,9 @@
       <h2>What is quantisation?</h2>
       <p>There are so many people better equipped at answering that question than me, but it's basically a method of compressing an LLM so it uses less RAM. An unquantised 16b model roughly takes up 16gb of RAM. But quantising to 4 bit can almost half the memory footprint with only a 2% reduction in performance. It's almost certain these very large models like Claude and ChatGPT do use quantisation as they serve their models to millions of people daily, reducing the amount of compute required.</p>
 
+      <h2>How do I pick what model to run on my computer?</h2>
+      <p>If you paid close enough attention, you would realise that I essentially took the amount of RAM I had in gigabytes and halved it. This gave the billions of parameters of the model I could run comfortably. In theory I could run bigger models that are quantised more heavily, or larger models when I close all background apps and processes, but I figured halving was a good rule. You also want to make sure you run a model that comes under "Text Generation", image diffusion models are a whole other beast and require much more powerful hardware, from my experience. And don't even bother with video models unless your rig can also mine cryptocurrency and run Cyberpunk at 8K 144FPS. At the same time.</p>
+
       <div class="post-nav">
         <a href="../">← hobby series</a>
         <a href="../../">all posts →</a>
