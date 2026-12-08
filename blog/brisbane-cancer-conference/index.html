@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Full Thoughts on Brisbane Cancer Conference — Sandes Welagedara</title>
+<meta name="description" content="Two days of talks at the Brisbane Cancer Conference — lung screening, radiotherapy, robotic surgery, cancer prevention, palliative care, and AI in oncology.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/style.css?v=20261113">
+<link rel="icon" type="image/png" sizes="64x64" href="../../assets/img/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/img/apple-touch-icon.png">
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<nav class="nav" id="mainNav">
+  <a href="../../" class="nav-logo" aria-label="Sandes Welagedara — home"><img src="../../assets/img/sandes-icon.png" alt="" width="44" height="44"></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="../../cv/" data-nav="cv">cv / resume</a></li>
+    <li><a href="../../photos/" data-nav="photos">photos</a></li>
+    <li><a href="../" data-nav="blog">blog</a></li>
+    <li><a href="../../projects/" data-nav="projects">projects</a></li>
+    <li><a href="../../toybox/" data-nav="toybox">toybox</a></li>
+    <li><a href="../../causes/" data-nav="causes">causes</a></li>
+  </ul>
+  <button class="nav-burger" id="burgerBtn" aria-label="Open menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+</nav>
+
+<div class="nav-mobile" id="navMobile">
+  <button class="nav-mobile-close" id="navMobileClose" aria-label="Close menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <a href="../../cv/" data-nav="cv">cv / resume</a>
+  <a href="../../photos/" data-nav="photos">photos</a>
+  <a href="../" data-nav="blog">blog</a>
+  <a href="../../projects/" data-nav="projects">projects</a>
+  <a href="../../toybox/">toybox</a>
+  <a href="../../causes/">causes</a>
+</div>
+
+<!-- ============ POST HERO ============ -->
+<header class="subpage-hero section-paper">
+  <div class="aura"><span class="orb"></span><span class="orb"></span><span class="orb"></span></div>
+  <div class="wrap" style="position:relative; z-index:2;">
+    <a href="../" class="crumb">← all posts</a>
+    <p class="section-eyebrow"><span class="orb-chip" style="background:var(--clay)"></span>conference</p>
+    <h1 class="section-title" style="font-size:clamp(2.4rem,6.4vw,4.2rem); max-width:18ch;">My Full Thoughts on Brisbane Cancer Conference</h1>
+    <div class="post-meta">
+      <span>December 2026</span>
+      <span class="dot-sep">·</span>
+      <span>15 min read</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ POST ============ -->
+<article class="section section-paper" style="padding-top:20px;">
+  <div class="wrap">
+    <div class="post-body">
+
+      <h2>Day 1 (Thursday)</h2>
+
+      <h3>1. Lung Cancer Screening Program (Low-Dose CT Scans)</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> I thought the speaker was "so cool." He gave a very simple, clear overview of implementing a low-dose CT lung cancer screening program.</li>
+        <li><strong>Nodule progression protocol:</strong>
+          <ul>
+            <li>If a nodule reaches a certain size, they rescreen in 3 months.</li>
+            <li>If it hasn't changed in size, they downgrade the severity and push rescreening to 6 months.</li>
+            <li>If it grows again (including growth spotted at the 6-month scan), they return to screening every 3 months.</li>
+          </ul>
+        </li>
+        <li><strong>Heart of Australia:</strong> He showed a mobile bus with a "CT scan on wheels" that travels to rural Queensland to screen patients—I thought this was very cool.</li>
+      </ul>
+
+      <h3>2. AI and Lung Cancer Screening</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> I thought this was a good basic, low-level overview of AI image recognition (e.g., convolutional neural networks / CNNs), and I already understood the material.</li>
+        <li><strong>Slides:</strong> Her slides were very beautiful and clearly not AI-generated—I wondered how she made them.</li>
+        <li><strong>Explainability red flag:</strong> The speaker stated the AI reaches a conclusion without her knowing how it got there, and didn't elaborate further—I flagged this as a problem.
+          <ul>
+            <li><strong>Technical nuance:</strong> It made sense to me why a CNN can't explain itself, since it only sees nodule images paired with labels (nodule, tumor, mass) rather than reasoning like an LLM ("it looks irregular and likely to grow in a few months").</li>
+          </ul>
+        </li>
+        <li><strong>Training data:</strong> She noted the need for diverse training data to generalize to diverse populations, which made sense to me.</li>
+      </ul>
+
+      <h3>3. Brief Talk (Skipped)</h3>
+      <ul>
+        <li>I only caught a very small portion of this team's talk, so I didn't have enough context to summarize it.</li>
+      </ul>
+
+      <h3>4. Real-Time Tumor-Tracking Radiotherapy</h3>
+      <ul>
+        <li><strong>How I caught it:</strong> I accidentally sat in because sessions were running 15 minutes behind and I arrived on time for the next talk. I didn't expect to enjoy it, but I ended up thinking it was "cool as hell" and "very sick technology." I'm very excited to see if it gets implemented.</li>
+        <li><strong>Limitations of traditional lung radiotherapy:</strong>
+          <ul>
+            <li>Breathing moves lung tumors, so patients traditionally must hold their breath for 20 seconds at a time with their arms over their head while being irradiated—which is very difficult for patients with COPD or breathing difficulties.</li>
+            <li>Widening the radiation margin instead exposes healthy cells to ionizing radiation, causing mutations and secondary cancers ("kill a cancer and then induce another one").</li>
+          </ul>
+        </li>
+        <li><strong>The innovation:</strong> Machines that actively track and move with the tumor during irradiation, avoiding both breath-holding and oversized margins.</li>
+      </ul>
+
+      <h3>5. Robotic Thoracic Surgery (RATS vs. VATS)</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> This was the talk I actually intended to attend, but I found it "kind of mid"—it surprisingly turned me off robotic surgery after I expected it to be awesome.</li>
+        <li><strong>Presentation gripe:</strong> He didn't show a single video of the robot actually operating.</li>
+        <li><strong>System setup:</strong> He described three components—the robot arm, the surgeon console, and the AV receiver/transformer unit (I presumed it was Da Vinci).</li>
+        <li><strong>Outcomes &amp; costs (RATS = robot-assisted vs. VATS = traditional):</strong>
+          <ul>
+            <li>It doesn't save operating time.</li>
+            <li>Complication, side-effect, and relapse risks were practically identical between RATS and VATS.</li>
+            <li>The only real benefit is that patients are discharged ~1–2 days earlier on average (VATS averaged 2 extra hospital days), which frees up beds and adds up financially for hospitals.</li>
+            <li>Replacement instruments are pricier because they require specialized mounts and screw-ins.</li>
+          </ul>
+        </li>
+        <li><strong>My skepticism &amp; practical barriers:</strong>
+          <ul>
+            <li>I felt like it's a massive engineering effort (robot arms, secure mounts, 4K cameras, fluid/linear input mapping) just to shave two days off a hospital stay.</li>
+            <li>I think less engineering-intensive ways exist to cut stays (better admin, better pre-op prep, outpatient clinic recovery).</li>
+            <li>There's a steep retraining burden: traditional surgeons have to learn to operate via computer/mouse 6 feet away without scrubbing in.</li>
+            <li>There are mechanical risks: instruments can fall in, and the robot can malfunction.</li>
+            <li>I think dedicated robotic surgery training programs would be needed to make surgeons faster and actually unlock the technology's benefits.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>6. Patient Care &amp; Survivorship (Self-Directed Lifestyle Choices)</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> I only took one photo, but I found this talk very interesting—it reinforced for me that oncology is far more than chemo, immune checkpoint inhibitors, and shrinking tumors (it's also exercise, fitness, and symptom relief).</li>
+        <li><strong>Patient behaviors:</strong> Patients take up walking (popular because it helps reduce nausea) and keto diets on their own volition without doctors prescribing them. None are inherently bad, though none are scientifically proven to reduce cancer progression; doctors were supportive when told about walking.</li>
+        <li><strong>Self-research &amp; misinformation risks:</strong> Patients increasingly seek information independently rather than asking doctors, and I have mixed feelings about this:
+          <ul>
+            <li><strong>Seemingly harmless misinformation:</strong> It's easy for vulnerable patients to believe claims like "eating 13 black currants boosts antioxidants and cures cancer."</li>
+            <li><strong>Malicious/profit-driven misinformation:</strong> Predatory claims like "buy my supplement and be cancer-free forever."</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>7. Electronic PROMs (Patient-Reported Outcome Measures) &amp; Carer Forms</h3>
+      <ul>
+        <li><strong>What it covered:</strong> Electronic questionnaires filled out regularly by cancer patients (and newly expanded to carers) tracking falls, symptoms, and recent activities.</li>
+        <li><strong>Personal connection:</strong> This mirrors my own side project for logging symptoms, since patients often forget what happened between appointments.</li>
+        <li><strong>Patient impact:</strong> Patients really appreciated when practitioners referenced their forms in consultations (e.g., mentioning a recent fall). The study slide noted likely improved overall survival and "HR quality of life" (I wasn't sure what "HR" stood for, and I forgot the full expansion of PROM).</li>
+        <li><strong>Carer expansion:</strong> This was novel since carers also take a heavy toll, but carers saw little tangible benefit because they aren't the ones being treated, aren't in the consultation loop, and their feedback wasn't actionable. I found the whole topic cool and "a bit meta."</li>
+      </ul>
+
+      <h3>8. Drug Trials: Curing vs. Delaying &amp; the Neo-Adora Trial (Osimertinib)</h3>
+      <ul>
+        <li><strong>Curing vs. delaying framework:</strong> I loved the slide's framing:
+          <ul>
+            <li><strong>Curing:</strong> The tumor regresses; the patient eventually dies of something unrelated.</li>
+            <li><strong>Delaying:</strong> The tumor stays the same; treatment is simply delaying inevitable death from the tumor.</li>
+          </ul>
+        </li>
+        <li><strong>Neo-Adora trial (osimertinib):</strong>
+          <ul>
+            <li><strong>Slide critique:</strong> The graph's y-axis just said "Percentage of patients" with no title (I'd lose marks in an undergrad lab report for that, yet it's at a conference), so I couldn't tell if it measured remission or survival.</li>
+            <li><strong>Numbers:</strong> Placebo + chemotherapy = 2%; osimertinib alone = 25%; osimertinib + chemotherapy = 26%.</li>
+            <li><strong>My takeaway:</strong> I was shocked at how "bloody useless" chemo looked here—given chemotherapy's severe systemic side effects, I felt adding it for a 1% bump seemed pointless.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>9. Air Pollution, Health Outcomes &amp; Global DALYs</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> It wasn't deeply technical, but I found it very interesting and "apocalyptic"—it triggered a bit of an existential crisis for me.</li>
+        <li><strong>Air quality takeaways:</strong>
+          <ul>
+            <li>Only 9% of the global population breathes healthy air per WHO guidelines, a figure I think will only shrink with further industrialization, manufacturing, and consumption.</li>
+            <li>Indoor air quality was ignored for a long time despite constantly pulling outdoor air inside.</li>
+            <li><strong>Ultrafine particles (~100 nm):</strong> Bypass just sitting in lungs/airways, enter the bloodstream, and circulate systemically. A local study of schoolchildren right here in the city found elevated systemic inflammation markers from ultrafine particulate matter—I thought, "great, now we have microplastics and this circulating everywhere with no way to get them out."</li>
+          </ul>
+        </li>
+        <li><strong>Pollutants &amp; health outcomes:</strong>
+          <ul>
+            <li>PM2.5 drove the biggest disease burden, followed by carbon monoxide, radon, benzene, nitrogen dioxide, and ozone (I had never seen a breakdown like that).</li>
+            <li><strong>#1 health outcome:</strong> Cardiovascular disease—which surprised me since I expected respiratory disease. I flagged that I want to research the exact mechanism of action (I assumed it involves inflammation and hypertension).</li>
+          </ul>
+        </li>
+        <li><strong>Global risk factors by Disability-Adjusted Life Years (DALYs):</strong> I was surprised that obesity wasn't #1 and diabetes/insulin resistance wasn't #2:
+          <ol>
+            <li>Smoking (still surprisingly widespread)</li>
+            <li>Alcohol use (surprisingly high—I joked about stopping alcohol abuse)</li>
+            <li>High BMI</li>
+            <li>Unsafe sex (surprisingly high; includes cervical cancer in women and HIV/gonorrhea in men, and I wondered if it captures deaths from unsafe/off-the-books abortions; I strongly support sex ed and contraception)</li>
+            <li>High fasting plasma glucose (diabetes → neuropathy, retinopathy, gangrene/foot blisters and warts)</li>
+            <li>Air pollution (shockingly high)</li>
+            <li>Occupational exposure to asbestos (I was surprised it ranked ahead of climate change and malnutrition)</li>
+            <li>Diet low in whole grains</li>
+            <li>Diet low in milk</li>
+            <li>Diet low in fruits</li>
+            <li>Secondhand smoke</li>
+          </ol>
+        </li>
+      </ul>
+
+      <h3>10. Technical UMAP Talk &amp; Complement Receptors in the Tumor Microenvironment</h3>
+      <ul>
+        <li>I accidentally sat in on a very technical talk with a UMAP—I understood it, I just didn't really care.</li>
+        <li>Complement receptors (I recalled it as C35A receptor) and TME: I found it fairly boring and struggled to process it verbally, so I photographed the cited research papers to read on my own later.</li>
+      </ul>
+
+      <h3>11. Plenary: How Can We Prevent More Cancer? (Obesity, Endometrial Cancer &amp; Policy)</h3>
+      <ul>
+        <li><strong>Skin Save program:</strong> Credited with lowering melanoma and other skin cancer rates.</li>
+        <li><strong>Cancer-specific risk factor rankings (differed from overall DALYs):</strong> Tobacco use (#1), overweight and obesity (#2—ahead of alcohol here), alcohol use (#3), combined diet (#4), high sun exposure (#5—I expected it to be higher, though I figured it's lower globally because skin cancer concentrates in sunny Australia).</li>
+        <li><strong>Biggest revelation — BMI &amp; endometrial cancer:</strong>
+          <ul>
+            <li>It showed an exponential curve that felt as cut-and-dry to me as smoking causing lung cancer.</li>
+            <li>At BMI 35 (not uncommon), the risk ratio is 5 (5× the risk)—I found this mind-blowing.</li>
+          </ul>
+        </li>
+        <li><strong>Hormonal contraception:</strong> I think this same speaker mentioned hormonal contraception has likely prevented a lot of ovarian cancer, which I thought was very interesting.</li>
+        <li><strong>My impassioned critique of the "sugar tax" proposal:</strong>
+          <ul>
+            <li>I felt the speaker's heavy focus on a UK-style sugar tax was superficial, one-dimensional, and like a Grade 6 interschool debate topic. I think it's fine as a stepping stone, but sugar intake only dips slightly rather than hitting zero.</li>
+            <li><strong>Health &amp; biology education gap:</strong> Only ~5% of Australians meet the dietary guidelines (5 serves of vegetables). Most laypeople lack foundational human biology (e.g., my mom doesn't know what DNA is; people don't know how proteins are made, what carcinogens or mutations are, what vape chemicals do, HDL vs. LDL, caloric density of fats, why fiber lowers colon cancer risk, how protein/muscle boosts insulin sensitivity, how sugar/artificial sweeteners drive brain feedback loops, or how alcohol causes cirrhosis). Schools teach plant photosynthesis instead of human digestion—I didn't grasp most of this myself until my Biomed degree. Low science literacy makes people easy targets for health misinformation.</li>
+            <li><strong>Dietary guidelines:</strong> I think rigid targets like "5 serves of veggies" can feel unattainable and make people give up; teaching why (e.g., veggies provide fiber, so aim to eat more) is more practical while keeping guidelines science-backed.</li>
+            <li><strong>Food policy &amp; ratings:</strong>
+              <ul>
+                <li>I think we should tax all unhealthy ultra-processed/fast foods (high sodium, low fiber, low protein, high simple carbs, saturated/trans fats) and restrict McDonald's/Coca-Cola/fast-food ads.</li>
+                <li><strong>Health Star Rating flaw:</strong> It only compares within a food category—so refined-sugar "sugar bomb" cereals like cornflakes get 5 stars just for being better than Coco Pops, even though both are poor breakfast choices (I avoid cereal entirely).</li>
+                <li><strong>Affordability:</strong> Fresh produce (like farmers markets, which I love) and protein are very expensive (I pay at least $100/week for 4 kg of meat for one person). Healthy food needs to be cheaper and more accessible.</li>
+              </ul>
+            </li>
+            <li><strong>Urban design &amp; car dependency:</strong> I believe rising obesity isn't just processed food—it's car-centric infrastructure (sit in car → sit 8 hours at desk → sit in car → skip gym → sit watching TV → sleep → back pain at 35, no strength training, creeping insulin resistance). We need fewer roads, more walking/bike paths, more bus routes/stops, and more frequent public transit.</li>
+            <li><strong>Public awareness vs. pushback:</strong> I noticed there are no anti-cheeseburger campaigns because of accusations of policing diets or fatphobia—my view is to put the facts on the poster and let individuals choose whether to act ("if you want to live, live; if you want to die, die").</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>12. Melanoma Screening in Australia</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> This was more technical, but I felt it was half-baked—multiple workflow steps (clinician review, pathologist screening) were "not set," making me think she should present next year once it's rolled out.</li>
+        <li><strong>Why I support it:</strong> Melanoma is hugely common in Queensland, and I believe its high mutational burden makes it adept at metastasizing and implanting across other organs (though I caveated that my biology might be slightly off).</li>
+        <li><strong>Logistical &amp; criteria hurdles (which I felt the speaker under-addressed):</strong>
+          <ul>
+            <li>Skin is the largest organ—checking every inch across the Australian population is time-intensive and massively increases pathologist workload (requiring workforce expansion), alongside unavoidable false positives and false negatives.</li>
+            <li><strong>Fuzzy eligibility criteria vs. lung cancer:</strong> Lung screening relies on concrete numbers (packs/day, years smoked, quit date, asbestos, pollution). Quantifying UV exposure is far messier: skin tone, occupation, exercising at midday vs. 6 PM, the sun's zenith angle, identical twins having different habits, sunscreen use, walking an undercover vs. sunny route to the bus stop, or asking impractical questions like how often someone wears long sleeves or visits the beach / South Bank river pools. Even my Apple Watch's "time in daylight" fails when covered by a sleeve.</li>
+          </ul>
+        </li>
+        <li><strong>My skepticism toward the incidence heat map:</strong>
+          <ul>
+            <li>The map (possibly by electorates) showed Northern Territory and rural South Australia below average, while Brisbane, outside Newcastle, Byron Bay (possibly), and Melbourne (black = very much above average) were above average.</li>
+            <li>I strongly suspected reporting and diagnostic bias: cities have dermatologists, screening access, and more undercover shade, while rural melanomas can go undiagnosed, metastasize to the lungs, and get recorded by coroners as lung cancer deaths ("just had a big mole"). I felt she shouldn't have shown that map without disclaiming reporting bias.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>13. What Determines Whether People Survive Cancer? (Big Data &amp; Antacids)</h3>
+      <ul>
+        <li>She noted Australia has among the best cancer survival rates globally and discussed big data, genomics, and multi-omics for early detection (I thought that was cool, though genomics remains expensive).</li>
+        <li><strong>UK antacid study:</strong> Found women began buying lots of over-the-counter antacids 8 months before an ovarian cancer diagnosis.</li>
+        <li><strong>My reactions:</strong>
+          <ul>
+            <li><strong>Privacy &amp; ethics:</strong> I thought "privacy is dead"—it's creepy that pharmacy purchases are tracked, and I felt uncomfortable with it being put in a science forum where people might jump to conclusions if a friend buys antacids.</li>
+            <li><strong>Clinical weight:</strong> If genuine, I recognized catching cancer 8 months earlier could be life-saving.</li>
+            <li><strong>Statistical skepticism:</strong> I had a gut feeling it could be a false positive from multiple testing (at p = 0.05, 5 of every 100 tests flag positive by chance).</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>14. Two-Drug Clinical Trial Talk</h3>
+      <ul>
+        <li>This was a brief clinical trial talk comparing two drugs—I wasn't really invested in this speaker, and it wrapped up my main Thursday schedule.</li>
+      </ul>
+
+      <h3>15. Prostate Foundation Australia (remembered from Day 1)</h3>
+      <ul>
+        <li>I forgot to take a photo, but I really liked this talk; I thought the speaker was pretty funny.</li>
+        <li>He focused on men's health and mental well-being around prostate cancer and promoted an inexpensive (~50 cents online) downloadable checklist/guidelines that I want to read.</li>
+        <li>It made me wonder whether men experience and process cancer differently than women.</li>
+        <li>I initially wondered where the equivalent women's well-being talk was, then I realized it was probably in the breast cancer stream I mostly skipped.</li>
+      </ul>
+
+      <h3>16. Voluntary Assisted Dying (VAD) (remembered from Day 1)</h3>
+      <ul>
+        <li><strong>Key details:</strong>
+          <ul>
+            <li>Northern Territory was the last jurisdiction to legalize it.</li>
+            <li>It requires a terminal diagnosis, sane state of mind, sign-off from two practitioners, and specific practitioner registration—all of which I thought was fair enough.</li>
+            <li>Average turnaround is 9 days, and it can be fast-tracked to 3 days.</li>
+            <li>The speaker referred to the drug only as "the substance" without disclosing it (which reminded me of US death penalty secrecy).</li>
+          </ul>
+        </li>
+        <li><strong>Administration &amp; misuse:</strong> The speaker only administers VAD intravenously. She mentioned that Gold Coast University Hospital (where my dad works) uses an oral pill, and a patient's significant other actually took and ate it—I thought, "what is wrong with people on the Gold Coast?"</li>
+        <li><strong>International context:</strong> She mentioned some countries (I recalled Denmark) allow children as young as 12 to access VAD—I felt conflicted (fine if they're mentally capable, but I'm unsure a 12-year-old truly grasps ending their life, though I acknowledged countries differ).</li>
+      </ul>
+
+      <h2>Day 2 (Friday)</h2>
+
+      <h3>17. Delivering Equitable Cancer Care Across Our Region ("Common Sense Approach") — Abhishek</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> I really liked this speaker; he talked about an internationally developed "common sense approach" rooted in honesty and transparency with patients.</li>
+        <li><strong>The rural patient burden:</strong>
+          <ul>
+            <li>Unlike metro patients (short drive, minimal work disruption, partner visits and goes home), rural patients lack local specialists and face huge travel, financial, and emotional tolls—flights, transport, hotels (double the cost if bringing a companion), and separation from family.</li>
+            <li>Example: One young woman had to fly to Brisbane for 2 weeks out of every 3 weeks.</li>
+            <li>My personal reflection: If I lived in Mount Isa with no guarantee of cure or regression, I wouldn't spend 3 weeks of every month commuting and in hospital—I'd stay home with my family and my support network.</li>
+          </ul>
+        </li>
+        <li><strong>Standout concept — Kahneman &amp; Tversky (Framing / Prospect Theory):</strong>
+          <ul>
+            <li>It was the first time I'd heard their names since high school, and the speaker ran a live audience exercise:
+              <ul>
+                <li><strong>Gain frame:</strong> 100% chance of winning $500 vs. 50% chance of winning $1,000 / 50% chance of $0 → most of the room took the guaranteed $500 (same expected value).</li>
+                <li><strong>Loss frame:</strong> 100% chance of losing $500 vs. 50% chance of losing $0 / 50% chance of losing $1,000 → most of the room and I gambled on the second option.</li>
+              </ul>
+            </li>
+            <li><strong>Clinical insight:</strong> This completely reframed for me why cancer patients roll the dice on experimental drugs with severe side effects or turn to pseudotherapies—they're hoping to beat a guaranteed loss. It reinforced the importance of honest framing, and I wished he'd elaborated with a concrete real-world clinical example.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>18. Beyond the Bone Marrow Aspirate</h3>
+      <ul>
+        <li>I found this "kind of mid"—a cut-and-dry non-inferiority trial comparing PET scans to bone marrow aspirates.</li>
+        <li>Results corroborated 98% of the time with PET being far less invasive, so one hospital adopted PET scans instead.</li>
+      </ul>
+
+      <h3>19. Same Tumor, Different Sanctuary (Testicular &amp; Brain Lymphoma)</h3>
+      <ul>
+        <li><strong>Full title:</strong> Same Tumor, Different Sanctuary: Conserved Resident Myeloid Programs and Divergent Immune Ecosystems in Lymphoma of the Testes and Brain.</li>
+        <li><strong>My state of mind:</strong> I was sleep-deprived and exhausted because the coffee machine was closed until morning tea ("fuck my life"), so I didn't catch every technical detail (ligand-receptors, etc.).</li>
+        <li><strong>Cool takeaway:</strong>
+          <ul>
+            <li>I had never previously put two and two together that both the brain (blood-brain barrier) and testes (blood-testis barrier protecting germ cells) are immune-privileged sites.</li>
+            <li>This specific testicular lymphoma metastasizes to the CNS far more often than chance; the speaker's graphs showed striking similarity in gene expression across three genes.</li>
+            <li>I was impressed by the sheer creativity needed to even formulate that research question.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>20. Sialic Acid Talk (Griffith University)</h3>
+      <ul>
+        <li>A speaker from Griffith University gave this talk; I completely tuned out and didn't pay attention.</li>
+      </ul>
+
+      <h3>21. Cell-Based Therapies: A New Paradigm of Care in Solid Tumors (Hong Kong University School of Medicine)</h3>
+      <ul>
+        <li>She covered CAR T cells and CAR macrophages.</li>
+        <li>I didn't retain much of the science—I mainly kept reading because her slides were gorgeous and used an ultra-clean, aesthetic font (like a rounded Helvetica).</li>
+      </ul>
+
+      <h3>22. Non-Small Cell Lung Cancer (NSCLC): Chemo Overlap Graph</h3>
+      <ul>
+        <li>This compared Surgery + Radiotherapy against Surgery + Radiotherapy + Chemotherapy—and the curves overlapped almost identically.</li>
+        <li>It was the second conference talk making chemo look "bloody useless" to me (I acknowledged it depends on cancer type—e.g., a YouTuber got cisplatin for testicular cancer, which is still standard of care—but I questioned adding chemo in this NSCLC context).</li>
+      </ul>
+
+      <h3>23. Adolescents &amp; Young Adults (AYA) with Cancer</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> I thought this was a well-delivered talk centered on a real 22-year-old patient (barely older than me).</li>
+        <li><strong>Unique young adult challenges (vs. typical diagnosis age ~70):</strong>
+          <ul>
+            <li>She was living independently with a partner outside her parents' home; her diagnosis pulled her mom straight back into a maternal role (I thought it was sweet, yet complicated when you're legally an adult at 18 and might not want parents in medical decisions).</li>
+            <li>She also lived rurally—forcing difficult trade-offs like bringing her partner vs. her mom.</li>
+            <li>Young adults fall behind in uni/work, miss major social events, and face awkward, altered social dynamics upon return.</li>
+            <li><strong>Personal impact:</strong> This hit me hard because my social life is a massive part of who I am—I found it deeply upsetting to imagine losing it because a few cells went rogue.</li>
+          </ul>
+        </li>
+        <li>She noted young adult cancer is very rare (only in the hundreds in Queensland), and I appreciated that there are dedicated youth welfare teams.</li>
+        <li><strong>My meta-commentary on gender representation:</strong> Rooms for AYA/pediatrics, palliative care, and survivorship were overwhelmingly women (very few men in survivorship). I think men should care about children's welfare, palliative care, and survivorship too—these vital arms of oncology shouldn't be dominated only by women.</li>
+      </ul>
+
+      <h3>24. Fertility Preservation in Adolescents with Cancer</h3>
+      <ul>
+        <li><strong>The science/talk:</strong> I thought the talk was reasonable and innocent on its own—he showed a 38% reduced chance of pregnancy post-cancer and covered testicular tissue freezing and sperm/egg freezing.
+          <ul>
+            <li><strong>Timing &amp; risk asymmetry:</strong> Sperm freezing takes at most ~2 days, whereas egg freezing takes ~3 weeks and delays cancer treatment until extraction. I worried about cancer progressing or metastasizing during those 3 weeks (assuming thorough informed consent).</li>
+          </ul>
+        </li>
+        <li><strong>My broader societal critique:</strong>
+          <ul>
+            <li>I fully support informed consent and every patient's right to preserve fertility (even just in case they change their mind)—cancer shouldn't take that option away.</li>
+            <li>Still, I found it unsettling how heavily young adults hinge their identity on fertility.</li>
+            <li>I questioned what this societal obsession with fertility implies for gay and lesbian couples (who can't biologically procreate together), menopausal women, men with vasectomies ("tubes tied"), or childfree married couples—are they "worthless"?</li>
+            <li><strong>Adoption &amp; family diversity:</strong> I believe adoption is completely valid; fertile couples adopt and love their kids just as much; plenty of orphans need homes; and gay couples contribute meaningfully as aunties, uncles, and godfathers.</li>
+            <li><strong>Pushback on pro-natalism:</strong> I felt frustrated by pro-natalist talking points (using reproduction against gay marriage or treating falling birth rates as the world's biggest crisis). Evolution prioritized passing on genes, but in civilized society humans have complex minds for far more than just reproducing ("humans are not just fuck bags of meat").</li>
+            <li><strong>My personal reflection:</strong> I realized I wouldn't really mind being sterile if I got cancer—I've never prioritized fertility (I only ever considered being a sperm donor), especially expecting to be in a same-sex ("man-man") relationship anyway.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3>25. What Data Do I Collect as a Lung Cancer Nurse Practitioner?</h3>
+      <ul>
+        <li>I thought this was a basic, solid overview: patient demographics, age, location, time to treatment, and multidisciplinary team (MDT) review and start times. Good work, nothing out of the ordinary.</li>
+      </ul>
+
+      <h3>26. Lab Mate's Drug Trial Talk</h3>
+      <ul>
+        <li>A speaker from my own lab talked about drug trials—I had no idea what he was saying, so I immediately walked out to grab an early lunch since food was already out.</li>
+      </ul>
+
+      <h3>27. Australian Rare Cancer Portal (Plenary)</h3>
+      <ul>
+        <li>I learned that roughly one-third of all cancers in Australia are rare cancers.</li>
+        <li>The portal helps connect patients to compassionate access for drugs still in clinical trials or not listed on the PBS (Pharmaceutical Benefits Scheme). I found it pretty interesting.</li>
+      </ul>
+
+      <h3>28. Breast Cancer, Pregnancy &amp; Breastfeeding</h3>
+      <ul>
+        <li>I was half-asleep during this talk, so I flagged it as a thread I need to go back and verify.</li>
+        <li>She established that a "hot" immune microenvironment responds better to immunotherapies (I knew this from my degree).</li>
+        <li><strong>Pregnancy/childbirth:</strong> Women who have never given birth have a higher breast cancer risk, and risk drops with each child (backed by animal studies; I guessed this is due to T-cell infiltration into breast tissue).</li>
+        <li><strong>Breastfeeding confusion:</strong> I thought she said not breastfeeding yielded lower risk and breastfeeding yielded higher risk—which didn't make sense to me, since I'd expect foreign bacteria from a baby's mouth contacting breast epithelium to recruit T cells/immune cells. I definitely want to re-read this.</li>
+      </ul>
+
+      <h3>29. Prevention &amp; Air Pollution (Alveolar Phenotypes)</h3>
+      <ul>
+        <li><strong>Big-picture thought:</strong> I think it's obvious that prevention improves outcomes; I imagined a future where curing/treating budgets and public health prevention budgets actually swap.</li>
+        <li><strong>Biology detail (I was half-asleep):</strong> Air pollution stresses Type 2 alveolar cells, which differentiate into thin, diffuse Type 1 alveolar cells (I faintly recalled T2 → T1 is one-way and T1 can't revert to T2). He mentioned an intermediate phenotype (I recalled it as TMD or TMND) expressing only 14 genes in a gene assay—I thought that was very cool.</li>
+      </ul>
+
+      <h3>30. Community-Based Anticipatory Prescribing at End of Life (Palliative Care)</h3>
+      <ul>
+        <li><strong>Full title:</strong> Improving Community-Based Anticipatory Prescribing at End of Life: Embedding the National Core Community Palliative Care Medicines List.</li>
+        <li>I thought the speaker presented well and sounded knowledgeable; he offered suggestions for improving uptake.</li>
+        <li><strong>My moment of panic:</strong> I briefly confused palliative care with voluntary assisted dying when a slide listed four drugs—I literally gasped with my mouth open thinking he was outing the secret VAD drugs! It turned out they were standard palliative comfort medications: haloperidol, morphine, diazepam, and one other (for calming anxiety, etc.).</li>
+      </ul>
+
+      <h3>31. Reconceptualizing Well-Being in Palliative Care</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> I really liked this speaker and presentation; I found it super eye-opening.</li>
+        <li><strong>Core ideas:</strong>
+          <ul>
+            <li><strong>Happiness vs. well-being:</strong> Not synonymous, though patients conflate them. The speaker disliked "quality of life" as an overused, overly medicalized term.</li>
+            <li><strong>Four axes of care:</strong> Regular doctors cover biological (e.g., RAAS raising blood pressure), psychological (e.g., self-harm/intentional overdose), and social (lifestyle, support network). Palliative care doctors must add a fourth axis: spiritual.</li>
+            <li><strong>Assessment scales:</strong> She listed unfamiliar palliative acronyms (VAS, PGIC, PI, NRS, FAC-7, ES—unlike scales I know, like DSM-5, MDAS, and Glasgow Coma Scale). Only three covered spirituality (FACIT-Sp-12, FACIT-Sp-Ex, FACIT-Sp). As someone who isn't very spiritual, I wondered what spiritual care looks like in practice or what doctors even ask.</li>
+          </ul>
+        </li>
+        <li><strong>"Critical Happiness" (stress in the moment vs. meaning in hindsight):</strong>
+          <ul>
+            <li>The talk's examples: Weddings ("best day of my life" in hindsight, super stressful live with dress, partner, photos, guests, timing, makeup) and childbirth (imagined as the best day, actually waking up sore from a C-section or screaming for 4 hours in natural labor).</li>
+            <li><strong>My own parallel (Exec Team Ball):</strong> I had sleep-deprived morning chaos, table-checking confusion (1–20 vs. 20–40 / "did you mean 21–40?"), stressing about changing/staff, getting scapegoated by a girl after answering a dumb question, delegated name tags left undone, and performing before 1,000 people with my watch recording a 190 bpm heart rate (sweaty, breathless, "level 9 anaerobic exercise, could've blown a vessel"). I was miserable live—yet looking back at photos and videos, it was one of the proudest, most beautiful events of the year.</li>
+          </ul>
+        </li>
+        <li><strong>Other concepts I want to look up:</strong> Cultural relativity and relative positioning.</li>
+        <li><strong>Raw patient quote:</strong> I loved a patient's candid remark about social awkwardness during cancer: "What the hell am I going to talk about? ... 'Hey, I'm up to having cancer' — 'Oh no, that's so terrible' — I don't want to talk about that, that's boring and nothing." I found it so raw and relatable.</li>
+      </ul>
+
+      <h3>32. Systemic Oncological Treatments in the Last Month of Life</h3>
+      <ul>
+        <li><strong>Full title:</strong> Does Palliative Care Involvement Influence the Administration of Systemic Oncological Treatments in the Last Month of a Person's Life?</li>
+        <li><strong>Overall impression:</strong> I hated this talk (all due respect)—it was painfully understimulating with dull slides, and I just waited for every sentence and the whole talk to end.</li>
+        <li><strong>Methodological gap:</strong> When asked a basic question about whether patients on hormone therapy stayed on the same intervals prior to palliative care, she admitted she hadn't recorded it (leaving me wondering if she only recorded treatment cessation). I left with no concrete conclusion because I was so bored.</li>
+      </ul>
+
+      <h3>33. Continuous Subcutaneous Infusion at End of Life (Malignant vs. Non-Malignant)</h3>
+      <ul>
+        <li><strong>Full title:</strong> Diagnosis Associated Differences in Continuous Subcutaneous Infusion Use and End of Life Decision Making: Malignant Versus Non-Malignant Disease.</li>
+        <li>I'm sure it was decent, it just went over my head; I quickly Googled "syringe driver" (delivers continuous medication for cancer/tumors vs. non-malignancies like COPD). I stuck around anyway without taking much from it.</li>
+      </ul>
+
+      <h3>34. Palliative Care for Adolescents and Young Adults</h3>
+      <ul>
+        <li>She had a sample size of 7,000 young people; the main message was straightforward good practice—refer young adults to palliative care early.</li>
+        <li><strong>Emotional takeaway:</strong> I found it very disheartening and sad to think about people my own age needing palliative care.</li>
+      </ul>
+
+      <h3>35. AI in Oncology — Lab Mate Andrew's CNN</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> I thought this was one of the better talks, though mildly infuriating by comparison.</li>
+        <li>He fine-tuned a foundation model (CNN) on just 256 images (for leukemia or similar) and achieved 99% accuracy.</li>
+        <li><strong>My skepticism:</strong> He didn't share baseline out-of-the-box accuracy, so I wondered if fine-tuning even did much if the base model was already strong.</li>
+        <li><strong>Personal comparison:</strong> I approached him afterward comparing it to my own LLM fine-tuning (10,000 items × ~200 words = ~2 million words) where I keep "lobotomizing" the model—I was baffled how 256 images worked so cleanly (even accounting for different architectures).</li>
+      </ul>
+
+      <h3>36. "Drug Design" (AI Peptide Discovery Pitch)</h3>
+      <ul>
+        <li><strong>Title gripe:</strong> I thought the title was way too vague—just two words ("Drug Design") instead of something informative like "AI-Assisted Candidate Peptide Discovery."</li>
+        <li><strong>Basically an ad:</strong> He pitched his own newly released product, claiming it outperforms "Claude Sciences" and "anti-gravity" for chemoinformatics (it looked like a mashup of Consensus and Claude Science to me).</li>
+        <li><strong>My product impressions:</strong> The UI seemed "a bit shitty" and I couldn't even sign in with Google; I might still try it since it's briefly free. I photographed his competitors slide to check out potentially better alternatives.</li>
+      </ul>
+
+      <h3>37. Second AI/ML Talk (Similar to Andrew's)</h3>
+      <ul>
+        <li>This was very similar to Andrew's talk; I didn't take much new information away.</li>
+      </ul>
+
+      <h3>38. Conference Organizer: AI and Robots in Clinical Care</h3>
+      <ul>
+        <li><strong>Overall impression:</strong> I thought he was "so unserious," the talk was very mediocre, and it also felt like an ad (he had disclosures up front and plugged his AI lab at the end—making two talks basically ads).</li>
+        <li><strong>Human dignity objection:</strong> He pitched lifelike robots replacing human carers in homes—I found this deeply disrespectful and dehumanizing ("going through a disease and giving them silicon to talk to instead of an actual person").</li>
+        <li><strong>Chinese robotics conference video:</strong> He showed eerily lifelike robots (impressive skin texture) from a conference whose theme was "Love"—I immediately clocked that he basically showed sex robots at a cancer conference.</li>
+        <li><strong>Scale &amp; safety risks:</strong> I think hallucinations plus human-level physical capability are dangerous at scale. I thought of a car-ramming festival attack in Canada: even a 0.001% or 0.00001% failure rate across 8 billion robots means massive numbers of catastrophic errors ("never a zero chance it skins your cat").</li>
+        <li><strong>Why I think humanoid robots defeat the purpose (Specialization vs. Generalists):</strong>
+          <ul>
+            <li>Effective deployed robots (like car-factory arms) have weird, purpose-built shapes designed to do one job exceptionally well at scale—the same reason university degrees and specialist speakers exist (nobody wants a generalist at a cancer conference, and I'd be lost at a law conference).</li>
+            <li>If the job is imitating a human, just use a human.</li>
+            <li><strong>Household design parallels:</strong>
+              <ul>
+                <li>Don't build a humanoid to wash dishes—redesign the dishwasher (automated chutes for plates/bowls/cups/cutlery, algorithmic spacing, or a conveyor-belt dishwasher, even if water-heavy).</li>
+                <li>Robot vacuums took off unanimously because they're short enough to clean under chairs—a humanoid can't do that.</li>
+                <li>The Amazon security drone is another purpose-built example I thought of.</li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <h2>Wrap-Up</h2>
+      <ul>
+        <li>I stayed for the closing panel, grabbed wine and cheese, and headed home.</li>
+      </ul>
+
+      <p class="post-disclaimer">Gemini 4 Hydrogen was used to turn my stream of conciousness into something actually readable. While the thoughts are my own, AI formatted them in a visually appealling layout that's not just a messy transcription. I did attend all these talks, and words in quotations are my direct words. I did not record these talks and AI summarise them later.</p>
+
+      <div class="post-nav">
+        <a href="../">← all posts</a>
+        <a href="../../#connect">get in touch →</a>
+      </div>
+
+    </div>
+  </div>
+</article>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="footer-row">
+    <p class="footer-name">Get in touch</p>
+    <div class="footer-links">
+      <a href="../../#connect">profiles</a>
+      <a href="../../">home</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>Sandes Welagedara — Brisbane, QLD</span>
+    <span id="year"></span>
+  </div>
+</footer>
+
+<script src="../../assets/js/site.js?v=20260913a"></script>
+<script>
+  SW.initNav({ page: 'blog' });
+  document.getElementById('year').textContent = '© ' + new Date().getFullYear();
+</script>
+</body>
+</html>

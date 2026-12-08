@@ -18,6 +18,10 @@
    point `href` at it.
 */
 const POSTS = [
+  { tag:'Conference', title:'My Full Thoughts on Brisbane Cancer Conference',
+    excerpt:'Two days of talks on lung screening, radiotherapy, robotic surgery, cancer prevention, palliative care, and AI in oncology.',
+    date:'December 2026', href:'brisbane-cancer-conference/' },
+
   { tag:'Series', title:'Hobby Series',
     excerpt:'Notes and lessons from things I’m learning outside of uni — baking, cooking, and whatever else sticks.',
     date:'November 2026', href:'hobby-series/' },
