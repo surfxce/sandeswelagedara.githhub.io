@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MEDI7100 — 2027 Brisbane Pathways</title>
-<meta name="description" content="Compare all 38 UQ MD Year 1 (2027 Brisbane) pathway streams side-by-side, see what actually differs, and rank groups by your timetable preferences.">
+<meta name="description" content="Compare all 38 UQ MD Year 1 (2027 Brisbane) pathway streams side-by-side, step week-by-week, and rank groups by your timetable preferences.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,13 +17,12 @@
 
 <!-- ============ OPTICAL GLASS PRISM PARALLAX STAGE ============ -->
 <div class="prism-stage" aria-hidden="true">
-  <!-- Subtle giant sculptural backdrop numeral -->
-  <div class="parallax-layer layer-numeral" data-parallax-scroll="0.08" data-parallax-mouse="-12">
+  <div class="parallax-layer layer-numeral" data-parallax-scroll="0.07" data-parallax-mouse="-12">
     <span class="bg-giant-num">38</span>
   </div>
 
-  <!-- Angled crystal glass block with rainbow chromatic dispersion along bevels -->
-  <div class="parallax-layer layer-glass-main" data-parallax-scroll="0.18" data-parallax-mouse="24">
+  <!-- Primary upper-right crystal prism -->
+  <div class="parallax-layer layer-glass-main" data-parallax-scroll="0.18" data-parallax-mouse="26">
     <div class="glass-slab slab-primary">
       <div class="slab-refract-cool"></div>
       <div class="slab-refract-warm"></div>
@@ -32,8 +31,18 @@
     </div>
   </div>
 
-  <!-- Secondary lower floating glass lens -->
-  <div class="parallax-layer layer-glass-sub" data-parallax-scroll="0.12" data-parallax-mouse="-18">
+  <!-- Mid-left floating optical crystal bar -->
+  <div class="parallax-layer layer-glass-mid" data-parallax-scroll="0.24" data-parallax-mouse="-22">
+    <div class="glass-slab slab-mid">
+      <div class="slab-refract-cool"></div>
+      <div class="slab-refract-warm"></div>
+      <div class="slab-bevel"></div>
+      <div class="slab-sheen"></div>
+    </div>
+  </div>
+
+  <!-- Lower-right crystal lens -->
+  <div class="parallax-layer layer-glass-sub" data-parallax-scroll="0.13" data-parallax-mouse="16">
     <div class="glass-slab slab-secondary">
       <div class="slab-refract-cool"></div>
       <div class="slab-refract-warm"></div>
@@ -48,21 +57,18 @@
     <a href="../" class="back-link">← toybox</a>
 
     <div class="brand-block">
-      <div class="brand-lockup">
-        <span class="brand-main">MEDI7100</span>
-        <span class="brand-pill">2027 · BNE</span>
-      </div>
-      <p class="sub">UQ MD Year 1 · 38 pathways decoded</p>
+      <span class="brand-main">MEDI7100</span>
+      <span class="brand-pill">2027 · BNE</span>
     </div>
 
-    <div class="tab-seg" role="tablist" aria-label="Views">
+    <div class="tab-seg glass-pill" role="tablist" aria-label="Views">
       <button role="tab" id="tab-finder" aria-selected="true" data-tab="finder">Find mine</button>
       <button role="tab" id="tab-compare" aria-selected="false" data-tab="compare">Compare 2</button>
       <button role="tab" id="tab-matrix" aria-selected="false" data-tab="matrix">All 38</button>
     </div>
 
     <div class="top-actions">
-      <button class="motion-btn" id="motionBtn" aria-pressed="true" title="Toggle glass prism parallax">
+      <button class="motion-btn glass-pill" id="motionBtn" aria-pressed="true" title="Toggle glass prism parallax">
         <span class="prism-dot"></span>
         <span>Prism</span>
       </button>
@@ -72,19 +78,40 @@
 
 <main class="wrap">
 
-  <!-- ============ HERO / REALITY CHECK ============ -->
-  <section class="reality-strip glass-card" aria-label="What actually differs across the 38 pathways">
-    <div class="reality-hero-grid">
-      <div class="reality-copy">
-        <div class="eyebrow-pill">38 Groups · 4 TBL Streams · Weeks 1–16</div>
-        <h2>Aren't all 38 streams basically the same?</h2>
-        <p>
-          <strong>Half yes, half no.</strong> Every pathway has identical Whole Cohort blocks (all Monday + Tue–Fri 8–10am) and the exact same total class hours.
-          Beneath that, the 38 groups split into <strong>4 TBL streams</strong> — and once you add up all 16 weeks, the lifestyle spreads are surprisingly wide:
-        </p>
+  <!-- ============ COMPACT SCULPTURAL HERO ============ -->
+  <section class="hero-ribbon glass-card" aria-label="Overview of the 38 pathways">
+    <div class="hero-ribbon-grid">
+      <div class="hero-left">
+        <div class="hero-title-row">
+          <h2>38 groups. 4 real streams.</h2>
+          <span class="hero-sub">Same total hours — different mornings, Fridays &amp; gaps.</span>
+        </div>
+
+        <div class="spread-strip">
+          <button class="spread-chip glass-chip" data-jump-sort="starts10am" title="Sort all 38 by fewest 10am starts">
+            <span class="sc-k">10am starts</span>
+            <span class="sc-v tnum">6–49</span>
+          </button>
+          <button class="spread-chip glass-chip" data-jump-sort="pracs10am" title="Sort all 38 by fewest 10am practicals">
+            <span class="sc-k">10am pracs</span>
+            <span class="sc-v tnum">0–14</span>
+          </button>
+          <button class="spread-chip glass-chip" data-jump-sort="freeFri" title="Sort all 38 by most free Fridays">
+            <span class="sc-k">Free Fri</span>
+            <span class="sc-v tnum">0–11</span>
+          </button>
+          <button class="spread-chip glass-chip" data-jump-sort="late5pm" title="Sort all 38 by fewest 5pm finishes">
+            <span class="sc-k">5pm+ ends</span>
+            <span class="sc-v tnum">0–11</span>
+          </button>
+          <button class="spread-chip glass-chip" data-jump-sort="gapHours" title="Sort all 38 by fewest campus dead-gap hours">
+            <span class="sc-k">Dead gaps</span>
+            <span class="sc-v tnum">8–33.5h</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Sculptural Glass Prism Hero Artifact (crystal slab refracting a single "38") -->
+      <!-- Crystal Glass Lens slicing across "38" -->
       <div class="hero-prism-art" aria-hidden="true">
         <div class="art-num-base">38</div>
         <div class="art-lens" id="heroLens">
@@ -94,79 +121,46 @@
           <div class="art-lens-bevel"></div>
         </div>
         <div class="art-caption">
-          <span>38 PATHWAYS</span>
+          <span>WKS 1–16</span>
           <span class="art-pill">4 STREAMS</span>
         </div>
       </div>
     </div>
-
-    <div class="spread-pills">
-      <button class="spread-pill" data-jump-sort="starts10am" title="Sort all 38 by fewest 10am starts">
-        <span class="sp-label">10am starts <span class="spread-tag big">8× spread</span></span>
-        <span class="sp-range tnum">6 <span class="arrow">→</span> 49</span>
-        <span class="sp-sub">days across Weeks 1–16</span>
-      </button>
-      <button class="spread-pill" data-jump-sort="pracs10am" title="Sort all 38 by fewest 10am practicals">
-        <span class="sp-label">10am pracs <span class="spread-tag big">wide</span></span>
-        <span class="sp-range tnum">0 <span class="arrow">→</span> 14</span>
-        <span class="sp-sub">Anat, Micro, Physio, Histo</span>
-      </button>
-      <button class="spread-pill" data-jump-sort="freeFri" title="Sort all 38 by most free Fridays">
-        <span class="sp-label">Free Fridays <span class="spread-tag big">huge</span></span>
-        <span class="sp-range tnum">0 <span class="arrow">→</span> 11</span>
-        <span class="sp-sub">of 16 Fridays completely clear</span>
-      </button>
-      <button class="spread-pill" data-jump-sort="late5pm" title="Sort all 38 by fewest 5pm finishes">
-        <span class="sp-label">5pm+ finishes <span class="spread-tag big">wide</span></span>
-        <span class="sp-range tnum">0 <span class="arrow">→</span> 11</span>
-        <span class="sp-sub">late campus sessions</span>
-      </button>
-      <button class="spread-pill" data-jump-sort="gapHours" title="Sort all 38 by fewest campus dead-gap hours">
-        <span class="sp-label">Dead gaps <span class="spread-tag med">4× spread</span></span>
-        <span class="sp-range tnum">8h <span class="arrow">→</span> 33.5h</span>
-        <span class="sp-sub">idle waiting between classes</span>
-      </button>
-    </div>
   </section>
 
   <!-- ======================================================================
-       VIEW 1: FIND MINE (QUESTIONNAIRE + LIVE RANKER)
+       VIEW 1: FIND MINE (STREAMLINED QUESTIONNAIRE + VISUAL RANKER)
        ====================================================================== -->
   <section class="view" id="view-finder" role="tabpanel" aria-labelledby="tab-finder">
     <div class="finder-grid">
       <aside class="quiz-panel glass-card">
         <div class="quiz-head">
-          <div>
-            <div class="micro-label">Preferences</div>
-            <h3>What matters to you?</h3>
-          </div>
+          <h3>Preferences</h3>
           <button class="quiz-reset" id="quizResetBtn">Reset</button>
         </div>
 
-        <div class="presets-label">Quick profiles</div>
         <div class="presets-row" id="presetsRow">
           <button class="preset-chip" data-preset="balanced">Balanced</button>
-          <button class="preset-chip" data-preset="sleepin">Avoid 10ams</button>
+          <button class="preset-chip" data-preset="sleepin">No 10ams</button>
           <button class="preset-chip" data-preset="no10ampracs">No 10am pracs</button>
           <button class="preset-chip" data-preset="fridays">Free Fridays</button>
-          <button class="preset-chip" data-preset="earlyhome">Home before 5pm</button>
-          <button class="preset-chip" data-preset="nogaps">Zero dead gaps</button>
+          <button class="preset-chip" data-preset="earlyhome">Before 5pm</button>
+          <button class="preset-chip" data-preset="nogaps">Tight gaps</button>
         </div>
 
         <div id="quizQuestions"></div>
 
         <label class="check-row">
           <input type="checkbox" id="penalizeQuirks" checked>
-          <span>Downrank groups with UQ Excel typos/overlaps (9 groups)</span>
+          <span>Downrank Excel quirks (9)</span>
         </label>
       </aside>
 
       <div>
         <div class="results-head">
           <div>
-            <div class="micro-label">Ranked pathways</div>
-            <h3>Best matches for you</h3>
-            <p class="results-meta" id="resultsMeta">Ranking all 38 groups across Weeks 1–16 (excluding Whole Cohort).</p>
+            <h3>Top matches</h3>
+            <p class="results-meta" id="resultsMeta"></p>
           </div>
           <button class="btn sm primary" id="compareTop2Btn">Compare #1 vs #2 →</button>
         </div>
@@ -187,14 +181,14 @@
           <select id="selectA"></select>
         </div>
 
-        <button class="swap-btn" id="swapBtn" title="Swap Group A and Group B">⇄ Swap</button>
+        <button class="swap-btn" id="swapBtn" title="Swap Group A and Group B">⇄</button>
 
         <div class="picker-col">
           <label for="selectB"><span class="dot-b"></span> Group B</label>
           <select id="selectB"></select>
         </div>
 
-        <button class="btn sm" id="shareCompareBtn" title="Copy direct link to this comparison">Share link</button>
+        <button class="btn sm" id="shareCompareBtn" title="Copy direct link to this comparison">Share</button>
       </div>
 
       <div class="compare-toolbar">
@@ -202,15 +196,15 @@
         <div class="view-toggles">
           <label class="toggle-pill" id="lblOverlay">
             <input type="checkbox" id="chkOverlay">
-            <span>Single-grid overlay</span>
+            <span>Overlay</span>
           </label>
           <label class="toggle-pill active" id="lblDiffOnly">
             <input type="checkbox" id="chkDimSame" checked>
-            <span>Dim identical slots</span>
+            <span>Dim same</span>
           </label>
           <label class="toggle-pill" id="lblWholeCohort">
             <input type="checkbox" id="chkWholeCohort">
-            <span>Show Whole Cohort</span>
+            <span>Whole Cohort</span>
           </label>
         </div>
       </div>
@@ -222,13 +216,10 @@
 
     <div class="diff-table-card glass-card">
       <div class="dt-head">
-        <div>
-          <div class="micro-label">14 small-group activities</div>
-          <h3>Activity-by-activity breakdown</h3>
-        </div>
+        <h3>Activity diff</h3>
         <label class="toggle-pill">
           <input type="checkbox" id="chkOnlyDiffRows">
-          <span>Show differences only</span>
+          <span>Differences only</span>
         </label>
       </div>
       <div class="table-scroll">
@@ -238,7 +229,7 @@
               <th>Activity</th>
               <th id="thGroupA">Group A</th>
               <th id="thGroupB">Group B</th>
-              <th>Difference</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody id="diffTableBody"></tbody>
@@ -255,11 +246,7 @@
 
     <div class="matrix-card glass-card">
       <div class="matrix-controls">
-        <div>
-          <div class="micro-label">Groups 01–38</div>
-          <h3 style="font-size:22px;">All 38 groups at a glance</h3>
-          <p class="results-meta">Click any column header to sort. Numbers count small-group sessions across Weeks 1–16.</p>
-        </div>
+        <h3>All 38 groups</h3>
         <div class="filter-chips" id="matrixFilters"></div>
       </div>
 
@@ -268,15 +255,15 @@
           <thead>
             <tr>
               <th class="sortable" data-sort="group">Group</th>
-              <th>Stream / TBL</th>
+              <th>TBL</th>
               <th>FHE</th>
               <th>Anat &amp; Path</th>
-              <th class="sortable" data-sort="starts10am">10am starts</th>
+              <th class="sortable" data-sort="starts10am">10ams</th>
               <th class="sortable" data-sort="pracs10am">10am pracs</th>
-              <th class="sortable" data-sort="late5pm">5pm+ ends</th>
+              <th class="sortable" data-sort="late5pm">5pm+</th>
               <th class="sortable" data-sort="freeFri">Free Fri</th>
               <th class="sortable" data-sort="freeTotal">Free days</th>
-              <th class="sortable" data-sort="gapHours">Dead gaps</th>
+              <th class="sortable" data-sort="gapHours">Gaps</th>
               <th>Compare</th>
             </tr>
           </thead>
@@ -287,22 +274,16 @@
 
     <div class="info-grid">
       <div class="info-card glass-card">
-        <div class="micro-label">Shared baseline</div>
-        <h3>What's identical across all 38 groups</h3>
+        <h3>Identical in all 38</h3>
         <ul>
-          <li><strong>Mondays:</strong> Whole Cohort activities 8:00–12:00 &amp; 13:00–17:00 (no small-group classes on Monday in any pathway).</li>
-          <li><strong>Tue–Fri 8:00–10:00:</strong> Whole Cohort activities every morning (Group 13's Excel sheet omits Tuesday's block, almost certainly a typo).</li>
-          <li><strong>Anatomy &amp; Pathology Prac:</strong> Always on <strong>Wednesday</strong> (10:00, 13:00, or 15:30), 8 weeks total.</li>
-          <li><strong>Paired slots:</strong> Microbiology (Wk 4) &amp; Physiology (Wks 9–13) always share the exact same Tue/Wed slot; Histology (Wks 3, 7, 11, 14) &amp; REIP (Wks 9, 15–16) always share the exact same Thu/Fri slot.</li>
-          <li><strong>Total class load:</strong> Every pathway gets the same core hours across Weeks 1–16 — picking a group is purely about <em>when</em> those blocks land.</li>
+          <li><strong>Mon + Tue–Fri 8–10am:</strong> Whole Cohort (except G13's missing Tue cell).</li>
+          <li><strong>Anat &amp; Path:</strong> Always Wednesday (10:00, 13:00, or 15:30).</li>
+          <li><strong>Paired slots:</strong> Micro + Physio always share one Tue/Wed slot; Histo + REIP always share one Thu/Fri slot.</li>
+          <li><strong>Same hours:</strong> Every stream has the same workload — only timing changes.</li>
         </ul>
       </div>
       <div class="info-card glass-card">
-        <div class="micro-label">Workbook audit</div>
-        <h3>Source Excel quirks we spotted</h3>
-        <p style="font-size:13px; color:var(--ink-2); margin-bottom:10px;">
-          Extracted directly from UQ's official <code>2027 Year 1 Groups Pathways BRISBANE (1).xlsm</code>. A few sheets have minor typos or single-week clashes worth knowing:
-        </p>
+        <h3>Source Excel quirks</h3>
         <ul id="quirksList"></ul>
       </div>
     </div>
@@ -315,7 +296,7 @@
   <span class="sl-label">SHORTLIST</span>
   <div class="sl-chips" id="shortlistChips"></div>
   <button class="sl-action" id="slCompareBtn">Compare top 2</button>
-  <button class="sl-action secondary" id="slCopyBtn">Copy list</button>
+  <button class="sl-action secondary" id="slCopyBtn">Copy</button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

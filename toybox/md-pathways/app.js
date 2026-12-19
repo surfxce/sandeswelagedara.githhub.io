@@ -5,6 +5,7 @@
   const GROUPS = DATA.groups;
   const BY_NUM = Object.fromEntries(GROUPS.map(g => [g.group, g]));
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const SMALL_DAYS = ['Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   const SHORT_DAYS = { Monday: 'Mon', Tuesday: 'Tue', Wednesday: 'Wed', Thursday: 'Thu', Friday: 'Fri' };
 
   const ACTIVITY_ORDER = [
@@ -24,7 +25,7 @@
     { id: 'psw4', label: 'PSW 4: Life Support (ABCDE)' },
   ];
 
-  /* ---------- Precompute min/max bounds for normalization ---------- */
+  /* ---------- Precompute min/max bounds ---------- */
   const METRIC_KEYS = ['starts10am', 'pracs10am', 'late5pm', 'freeFri', 'freeTue', 'freeWed', 'freeThu', 'freeTotal', 'gapHours', 'longGapDays', 'heavyDays'];
   const BOUNDS = {};
   for (const k of METRIC_KEYS) {
@@ -41,77 +42,77 @@
     return max === min ? 1 : (val - min) / (max - min);
   }
 
-  /* ---------- Questionnaire Definition ---------- */
+  /* ---------- Streamlined Questionnaire ---------- */
   const QUESTIONS = [
     {
       id: 'avoid10am',
-      title: 'Avoid 10:00am starts?',
-      hint: 'Huge spread: 6 days (G33–34) vs 49 days (G6) across the semester.',
+      title: 'Avoid 10am starts',
+      range: '6–49 days',
       options: [
-        { v: 0, label: 'No pref' },
+        { v: 0, label: 'Any' },
         { v: 1, label: 'Mild' },
         { v: 2, label: 'Strong' },
-        { v: 3, label: 'Must avoid' },
+        { v: 3, label: 'Max' },
       ],
     },
     {
       id: 'avoid10amPracs',
-      title: 'Avoid 10:00am pracs specifically?',
-      hint: 'Labs & pracs (Anat/Path, Micro, Physio, Histo): 0 vs 14 sessions.',
+      title: 'Avoid 10am pracs',
+      range: '0–14 pracs',
       options: [
-        { v: 0, label: 'No pref' },
-        { v: 1, label: 'Prefer later' },
+        { v: 0, label: 'Any' },
+        { v: 1, label: 'Later' },
         { v: 2, label: 'Zero 10am' },
       ],
     },
     {
       id: 'freeFri',
-      title: 'Keep Fridays free (no small-group classes)?',
-      hint: 'Big difference: up to 11/16 free Fridays (G1, G2) vs 0/16 (G38).',
+      title: 'Free Fridays',
+      range: '0–11 / 16',
       options: [
-        { v: 0, label: 'No pref' },
+        { v: 0, label: 'Any' },
         { v: 1, label: 'Nice' },
-        { v: 2, label: 'Important' },
-        { v: 3, label: '3-day wknd' },
+        { v: 2, label: 'High' },
+        { v: 3, label: 'Must' },
       ],
     },
     {
       id: 'avoidLate',
-      title: 'Home before 5:00pm?',
-      hint: 'Late finishes (5:00–5:30pm): 0 days (G11, G18) vs 11 days (G25).',
+      title: 'Home before 5pm',
+      range: '0–11 late',
       options: [
-        { v: 0, label: 'No pref' },
-        { v: 1, label: 'Prefer early' },
-        { v: 2, label: 'No 5pms' },
+        { v: 0, label: 'Any' },
+        { v: 1, label: 'Earlier' },
+        { v: 2, label: 'No 5pm' },
       ],
     },
     {
       id: 'avoidGaps',
-      title: 'Minimise dead gaps between classes?',
-      hint: 'Idle campus waiting time: 8h (G33–34) vs 33.5h (G2).',
+      title: 'Minimise dead gaps',
+      range: '8–33.5h',
       options: [
-        { v: 0, label: 'No pref' },
+        { v: 0, label: 'Any' },
         { v: 1, label: 'Mild' },
-        { v: 2, label: 'Keep tight' },
+        { v: 2, label: 'Tight' },
       ],
     },
     {
       id: 'tblStream',
-      title: 'Preferred TBL days?',
-      hint: 'The main structural split: Groups 1–26 are Tue/Thu; 27–38 are Wed/Fri.',
+      title: 'TBL days',
+      range: '1–26 vs 27–38',
       options: [
         { v: 'any', label: 'Either' },
-        { v: 'tueThu', label: 'Tue & Thu' },
-        { v: 'wedFri', label: 'Wed & Fri' },
+        { v: 'tueThu', label: 'Tue / Thu' },
+        { v: 'wedFri', label: 'Wed / Fri' },
       ],
     },
     {
       id: 'freeWeekday',
-      title: 'Want one specific day mostly free?',
-      hint: 'For part-time work, sport, or study blocks (Tue–Fri).',
+      title: 'Lightest weekday',
+      range: 'Tue–Fri',
       wide: true,
       options: [
-        { v: 'none', label: 'None' },
+        { v: 'none', label: 'Any' },
         { v: 'Tue', label: 'Tue' },
         { v: 'Wed', label: 'Wed' },
         { v: 'Thu', label: 'Thu' },
@@ -121,12 +122,12 @@
   ];
 
   const PRESETS = {
-    balanced:     { avoid10am: 1, avoid10amPracs: 1, freeFri: 1, avoidLate: 1, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
-    sleepin:      { avoid10am: 3, avoid10amPracs: 2, freeFri: 0, avoidLate: 0, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
-    no10ampracs:  { avoid10am: 1, avoid10amPracs: 2, freeFri: 1, avoidLate: 1, avoidGaps: 0, tblStream: 'any', freeWeekday: 'none' },
-    fridays:      { avoid10am: 1, avoid10amPracs: 0, freeFri: 3, avoidLate: 1, avoidGaps: 1, tblStream: 'tueThu', freeWeekday: 'Fri' },
-    earlyhome:    { avoid10am: 0, avoid10amPracs: 0, freeFri: 1, avoidLate: 2, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
-    nogaps:       { avoid10am: 1, avoid10amPracs: 0, freeFri: 0, avoidLate: 1, avoidGaps: 2, tblStream: 'any', freeWeekday: 'none' },
+    balanced:    { avoid10am: 1, avoid10amPracs: 1, freeFri: 1, avoidLate: 1, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
+    sleepin:     { avoid10am: 3, avoid10amPracs: 2, freeFri: 0, avoidLate: 0, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
+    no10ampracs: { avoid10am: 1, avoid10amPracs: 2, freeFri: 1, avoidLate: 1, avoidGaps: 0, tblStream: 'any', freeWeekday: 'none' },
+    fridays:     { avoid10am: 1, avoid10amPracs: 0, freeFri: 3, avoidLate: 1, avoidGaps: 1, tblStream: 'tueThu', freeWeekday: 'Fri' },
+    earlyhome:   { avoid10am: 0, avoid10amPracs: 0, freeFri: 1, avoidLate: 2, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
+    nogaps:      { avoid10am: 1, avoid10amPracs: 0, freeFri: 0, avoidLate: 1, avoidGaps: 2, tblStream: 'any', freeWeekday: 'none' },
   };
 
   /* ---------- App State ---------- */
@@ -137,16 +138,19 @@
     penalizeQuirks: true,
     showAllRanked: false,
     expandedInline: null,
+    previewMode: 'all', // 'all' | 'week'
+    previewWeek: 1,     // 1..16 when previewMode === 'week'
+    previewWholeCohort: false,
     compareA: 1,
     compareB: 33,
-    week: 0, // 0 = All 16 weeks
+    week: 0, // 0 = All 16 weeks, 1..16 = individual week
     overlay: false,
     dimSame: true,
     showWholeCohort: false,
     onlyDiffRows: false,
     matrixStream: 'ALL',
     matrixSort: 'group',
-    matrixDir: 1, // 1 asc, -1 desc
+    matrixDir: 1,
     shortlist: loadShortlist(),
   };
 
@@ -166,15 +170,6 @@
     const [h, m] = t.split(':').map(Number);
     return h * 60 + m;
   }
-  function fmtTime(t) {
-    const [h, m] = t.split(':').map(Number);
-    const ap = h >= 12 ? 'pm' : 'am';
-    const h12 = h % 12 || 12;
-    return m === 0 ? `${h12}${ap}` : `${h12}:${String(m).padStart(2, '0')}${ap}`;
-  }
-  function fmtRange(s, e) {
-    return `${s}–${e}`;
-  }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -182,7 +177,11 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function escapeAttr(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   /* ---------- Scoring Engine ---------- */
@@ -195,14 +194,12 @@
     const wGap = [0, 0.9, 2.2][p.avoidGaps];
     const wTbl = p.tblStream === 'any' ? 0 : 2.2;
     const wDay = p.freeWeekday === 'none' ? 0 : 2.4;
-
     const totalW = w10 + w10p + wFri + wLate + wGap + wTbl + wDay;
 
     const ranked = GROUPS.map(g => {
       const m = g.metrics;
       let score = 0;
       if (totalW === 0) {
-        // Neutral balanced default score
         score = (
           normLowBest(m.starts10am, 'starts10am') +
           normLowBest(m.late5pm, 'late5pm') +
@@ -227,50 +224,32 @@
         }
         score /= totalW;
       }
-
       if (state.penalizeQuirks && g.quirks.length > 0) {
         score = Math.max(0, score - 0.08);
       }
-
-      const pct = Math.round(score * 100);
-      return { group: g, score, pct, why: explainGroup(g) };
+      return { group: g, score, pct: Math.round(score * 100) };
     });
 
     ranked.sort((a, b) => b.score - a.score || a.group.group - b.group.group);
     return ranked;
   }
 
-  function explainGroup(g) {
+  /* ---------- Visual 4-Day Rhythm Strip ---------- */
+  function buildRhythmStripHTML(g) {
     const m = g.metrics;
-    const pros = [];
-    const cons = [];
-    if (m.starts10am <= 14) pros.push(`only ${m.starts10am} × 10am starts`);
-    else if (m.starts10am >= 38) cons.push(`${m.starts10am} × 10am starts`);
-
-    if (m.pracs10am === 0) pros.push('zero 10am pracs');
-    else if (m.pracs10am >= 12) cons.push(`${m.pracs10am} × 10am pracs`);
-
-    if (m.freeFri >= 9) pros.push(`${m.freeFri}/16 free Fridays`);
-    else if (m.freeFri <= 2) cons.push(`busy Fridays (${m.freeFri}/16 free)`);
-
-    if (m.late5pm === 0) pros.push('zero 5pm finishes');
-    else if (m.late5pm <= 2) pros.push(`only ${m.late5pm} late 5pm finish${m.late5pm === 1 ? '' : 'es'}`);
-    else if (m.late5pm >= 9) cons.push(`${m.late5pm} finishes at 5pm+`);
-
-    if (m.gapHours <= 11) pros.push(`minimal dead gaps (${m.gapHours}h)`);
-    else if (m.gapHours >= 24) cons.push(`${m.gapHours}h campus waiting gaps`);
-
-    if (m.freeTotal >= 14) pros.push(`${m.freeTotal} free Tue–Fri days`);
-
-    const pTxt = pros.slice(0, 2).join(', ');
-    const cTxt = cons.slice(0, 1).join(', ');
-    if (pTxt && cTxt) return `${capitalize(pTxt)} — trade-off: ${cTxt}.`;
-    if (pTxt) return `${capitalize(pTxt)}.`;
-    if (cTxt) return `Steady middle-of-the-pack schedule; note ${cTxt}.`;
-    return `Balanced spread across ${g.summary.tblDays} TBLs and ${g.summary.fhe} FHE.`;
+    const days = [
+      { lbl: 'T', free: m.freeTue },
+      { lbl: 'W', free: m.freeWed },
+      { lbl: 'T', free: m.freeThu },
+      { lbl: 'F', free: m.freeFri },
+    ];
+    return `<span class="rhythm-strip" title="Busyness Tue–Fri (fewer bars = lighter day)">${days.map(d => {
+      const busy = 16 - d.free;
+      const pips = busy >= 14 ? 3 : busy >= 9 ? 2 : busy >= 4 ? 1 : 0;
+      const isLight = d.free >= 7;
+      return `<span class="rhythm-day ${isLight ? 'is-light' : ''}">${d.lbl}<span class="rhythm-pips"><i class="${pips >= 1 ? 'on' : ''}"></i><i class="${pips >= 2 ? 'on' : ''}"></i><i class="${pips >= 3 ? 'on' : ''}"></i></span></span>`;
+    }).join('')}</span>`;
   }
-
-  function capitalize(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
 
   /* ---------- Render Questionnaire ---------- */
   function renderQuiz() {
@@ -284,8 +263,10 @@
       `).join('');
       return `
         <div class="q-block">
-          <div class="q-title">${q.title}</div>
-          <div class="q-hint">${q.hint}</div>
+          <div class="q-header">
+            <span class="q-title">${q.title}</span>
+            <span class="q-range tnum">${q.range}</span>
+          </div>
           <div class="choice-row ${q.wide ? 'wrap-5' : ''}">${btns}</div>
         </div>
       `;
@@ -295,6 +276,65 @@
       btn.classList.toggle('active', btn.dataset.preset === state.activePreset);
     });
     document.getElementById('penalizeQuirks').checked = state.penalizeQuirks;
+  }
+
+  /* ---------- Inline Timetable Preview (All Weeks + Week-by-Week Arrows) ---------- */
+  function summarizeWeek(groupObj, weekNum) {
+    const sg = groupObj.events.filter(e => e.id !== 'whole_cohort' && e.weeks.includes(weekNum));
+    const totalMins = sg.reduce((acc, e) => acc + (toMins(e.end) - toMins(e.start)), 0);
+    const hrs = +(totalMins / 60).toFixed(1);
+    const freeDays = SMALL_DAYS.filter(d => !sg.some(e => e.day === d)).map(d => SHORT_DAYS[d]);
+    const freeTxt = freeDays.length ? ` · <strong>Free ${freeDays.join(', ')}</strong>` : '';
+    return `${sg.length} session${sg.length === 1 ? '' : 's'} · ${hrs}h${freeTxt}`;
+  }
+
+  function buildInlinePreviewHTML(g) {
+    const isWeekMode = state.previewMode === 'week';
+    const activeWeek = isWeekMode ? state.previewWeek : 0;
+
+    const pipsHTML = isWeekMode
+      ? `<div class="wk-pips">${Array.from({ length: 16 }, (_, i) => {
+          const w = i + 1;
+          return `<button type="button" class="wk-pip tnum" data-pv-week="${w}" aria-pressed="${w === state.previewWeek}">${w}</button>`;
+        }).join('')}</div>`
+      : '';
+
+    const stepperHTML = isWeekMode
+      ? `
+        <div class="pv-stepper">
+          <button type="button" class="step-arrow" data-pv-step="-1" ${state.previewWeek <= 1 ? 'disabled' : ''} aria-label="Previous week">←</button>
+          <span class="pv-week-label tnum">Week ${state.previewWeek} / 16</span>
+          <button type="button" class="step-arrow" data-pv-step="1" ${state.previewWeek >= 16 ? 'disabled' : ''} aria-label="Next week">→</button>
+        </div>
+        <span class="pv-summary-pill tnum">${summarizeWeek(g, state.previewWeek)}</span>
+      `
+      : `<span class="pv-summary-pill">All 16 weeks overlaid (Excel view)</span>`;
+
+    return `
+      <div class="inline-tt-wrap">
+        <div class="pv-toolbar">
+          <div class="pv-mode-seg" role="group" aria-label="Timetable view mode">
+            <button type="button" data-pv-mode="all" aria-pressed="${!isWeekMode}">All weeks</button>
+            <button type="button" data-pv-mode="week" aria-pressed="${isWeekMode}">Week by week</button>
+          </div>
+          ${stepperHTML}
+          <div class="pv-right">
+            ${isWeekMode ? '<span class="kbd-hint">← → keys</span>' : ''}
+            <label class="toggle-pill ${state.previewWholeCohort ? 'active' : ''}" style="padding:3px 9px; font-size:11px;">
+              <input type="checkbox" data-pv-wc ${state.previewWholeCohort ? 'checked' : ''}>
+              <span>Whole Cohort</span>
+            </label>
+          </div>
+        </div>
+        ${pipsHTML}
+        ${buildSingleTimetableHTML(g, {
+          week: activeWeek,
+          showWholeCohort: state.previewWholeCohort,
+          hourPx: isWeekMode ? 44 : 42,
+          showFreeBadges: isWeekMode,
+        })}
+      </div>
+    `;
   }
 
   /* ---------- Render Ranked Results ---------- */
@@ -307,12 +347,11 @@
     const top1 = ranked[0].group.group;
     const top2 = ranked[1].group.group;
     const cmpTopBtn = document.getElementById('compareTop2Btn');
-    cmpTopBtn.textContent = `Compare #1 (G${top1}) vs #2 (G${top2}) →`;
+    cmpTopBtn.textContent = `Compare G${top1} vs G${top2} →`;
     cmpTopBtn.onclick = () => openCompare(top1, top2);
 
-    const spreadScore = ranked[0].pct - ranked[ranked.length - 1].pct;
     document.getElementById('resultsMeta').textContent =
-      `Top pick: Group ${top1} (${ranked[0].pct}% match) · Spread from best to worst: ${spreadScore} pts across 38 groups.`;
+      `#1 Group ${top1} (${ranked[0].pct}%) · ${ranked[0].pct - ranked[ranked.length - 1].pct}pt spread across 38`;
 
     list.innerHTML = shown.map((item, idx) => {
       const g = item.group;
@@ -334,20 +373,19 @@
               <div class="rc-title-line">
                 <span class="rc-group">Group ${g.group}</span>
                 <span class="stream-badge s-${g.stream}">Stream ${g.stream}</span>
-                <span class="rc-tbl">TBL ${g.summary.tblDays} ${g.summary.tblTime} · FHE ${g.summary.fhe}</span>
+                ${buildRhythmStripHTML(g)}
+                <span class="rc-tbl">TBL ${g.summary.tblDays} ${g.summary.tblTime.split('–')[0]} · FHE ${g.summary.fhe}</span>
               </div>
-              <p class="rc-why">${item.why}</p>
             </div>
             <div class="rc-score-wrap">
               <div class="rc-score tnum">${item.pct}%</div>
-              <div class="rc-score-lbl">match</div>
             </div>
           </div>
 
           <div class="rc-metrics tnum">
             <div class="rc-stat ${m.starts10am <= 18 ? 'good' : m.starts10am >= 38 ? 'warn' : ''}">
               <span class="k">10am starts</span>
-              <span class="v">${m.starts10am} day${m.starts10am === 1 ? '' : 's'}</span>
+              <span class="v">${m.starts10am}</span>
               <div class="bar"><i style="width:${Math.max(6, s10Pct)}%"></i></div>
             </div>
             <div class="rc-stat ${m.pracs10am === 0 ? 'good' : m.pracs10am >= 11 ? 'warn' : ''}">
@@ -356,13 +394,13 @@
               <div class="bar"><i style="width:${Math.max(4, sp10Pct)}%"></i></div>
             </div>
             <div class="rc-stat ${m.freeFri >= 8 ? 'good' : m.freeFri <= 2 ? 'warn' : ''}">
-              <span class="k">Free Fridays</span>
+              <span class="k">Free Fri</span>
               <span class="v">${m.freeFri} / 16</span>
               <div class="bar"><i style="width:${Math.max(4, friPct)}%"></i></div>
             </div>
             <div class="rc-stat ${m.late5pm <= 2 ? 'good' : m.late5pm >= 8 ? 'warn' : ''}">
-              <span class="k">5pm+ finishes</span>
-              <span class="v">${m.late5pm} day${m.late5pm === 1 ? '' : 's'}</span>
+              <span class="k">5pm+ ends</span>
+              <span class="v">${m.late5pm}</span>
               <div class="bar"><i style="width:${Math.max(4, latePct)}%"></i></div>
             </div>
             <div class="rc-stat ${m.gapHours <= 12 ? 'good' : m.gapHours >= 24 ? 'warn' : ''}">
@@ -373,22 +411,22 @@
           </div>
 
           <div class="rc-actions">
-            ${g.quirks.length ? `<span class="rc-quirk-pill" title="${escapeAttr(g.quirks.join(' • '))}">⚠ ${g.quirks.length} Excel quirk${g.quirks.length > 1 ? 's' : ''}</span>` : ''}
+            ${g.quirks.length ? `<span class="rc-quirk-pill" title="${escapeAttr(g.quirks.join(' • '))}">⚠ ${g.quirks.length} quirk${g.quirks.length > 1 ? 's' : ''}</span>` : ''}
             <div class="rc-btns">
-              <button class="btn xs ghost" data-action="preview" data-g="${g.group}">${isExpanded ? 'Hide timetable' : 'Preview timetable'}</button>
-              <button class="btn xs" data-action="cmp-vs-top" data-g="${g.group}">Compare${g.group === top1 ? ` vs G${top2}` : ` vs #1 (G${top1})`}</button>
+              <button class="btn xs ${isExpanded ? 'active-btn' : 'ghost'}" data-action="preview" data-g="${g.group}">${isExpanded ? 'Hide timetable' : 'Preview timetable'}</button>
+              <button class="btn xs" data-action="cmp-vs-top" data-g="${g.group}">Compare${g.group === top1 ? ` G${top2}` : ` vs G${top1}`}</button>
               <button class="btn xs ${isPinned ? 'pinned' : ''}" data-action="pin" data-g="${g.group}">${isPinned ? '★ Pinned' : '☆ Pin'}</button>
             </div>
           </div>
 
-          ${isExpanded ? `<div class="inline-tt-wrap">${buildSingleTimetableHTML(g, { week: 0, showWholeCohort: false, hourPx: 42 })}</div>` : ''}
+          ${isExpanded ? buildInlinePreviewHTML(g) : ''}
         </article>
       `;
     }).join('');
 
     const moreWrap = document.getElementById('showMoreWrap');
     moreWrap.innerHTML = ranked.length > 10
-      ? `<button class="btn sm ghost" id="toggleShowAllBtn">${state.showAllRanked ? 'Show top 10 only' : `Show all ${ranked.length} groups`}</button>`
+      ? `<button class="btn sm ghost" id="toggleShowAllBtn">${state.showAllRanked ? 'Show top 10' : `Show all ${ranked.length}`}</button>`
       : '';
     const tBtn = document.getElementById('toggleShowAllBtn');
     if (tBtn) {
@@ -398,7 +436,6 @@
 
   /* ---------- Timetable Layout Engine ---------- */
   function layoutDayEvents(events) {
-    // Assign non-overlapping sub-columns for concurrent events
     const sorted = [...events].sort((a, b) => toMins(a.start) - toMins(b.start) || toMins(b.end) - toMins(a.end));
     const placed = [];
     const clusters = [];
@@ -424,19 +461,13 @@
 
     for (const c of clusters) {
       const totalCols = c.colEnds.length;
-      for (const item of c.items) {
-        placed.push({ ...item, totalCols });
-      }
+      for (const item of c.items) placed.push({ ...item, totalCols });
     }
     return placed;
   }
 
-  function eventSignature(ev) {
-    return `${ev.id}|${ev.day}|${ev.start}|${ev.end}|${ev.weeks.join(',')}`;
-  }
-  function eventSlotSig(ev) {
-    return `${ev.id}|${ev.day}|${ev.start}|${ev.end}`;
-  }
+  function eventSignature(ev) { return `${ev.id}|${ev.day}|${ev.start}|${ev.end}|${ev.weeks.join(',')}`; }
+  function eventSlotSig(ev) { return `${ev.id}|${ev.day}|${ev.start}|${ev.end}`; }
 
   function filterEventsForView(events, week, showWholeCohort) {
     return events.filter(ev => {
@@ -449,30 +480,28 @@
   function buildSingleTimetableHTML(groupObj, opts = {}) {
     const week = opts.week ?? 0;
     const showWholeCohort = opts.showWholeCohort ?? false;
-    const hourPx = opts.hourPx ?? 48;
+    const hourPx = opts.hourPx ?? 46;
     const otherEventSigs = opts.otherEventSigs || null;
     const dimSame = opts.dimSame ?? false;
-    const side = opts.side || ''; // 'a' or 'b'
+    const side = opts.side || '';
+    const showFreeBadges = opts.showFreeBadges ?? false;
 
     const startHour = showWholeCohort ? 8 : 10;
     const endHour = 18;
     const totalHeight = (endHour - startHour) * hourPx;
-    const daysToShow = showWholeCohort ? DAYS : DAYS.slice(1); // Hide empty Monday when Whole Cohort hidden
+    const daysToShow = showWholeCohort ? DAYS : DAYS.slice(1);
 
     const visible = filterEventsForView(groupObj.events, week, showWholeCohort);
-
     const headerCells = `<div></div>` + daysToShow.map(d => `<div class="tt-day-hdr">${SHORT_DAYS[d]}</div>`).join('');
 
     let timeLabels = '';
-    for (let h = startHour; h <= endHour; h++) {
-      const top = (h - startHour) * hourPx;
-      if (h < endHour) {
-        timeLabels += `<span class="tt-hour-lbl tnum" style="top:${top}px">${String(h).padStart(2, '0')}:00</span>`;
-      }
+    for (let h = startHour; h < endHour; h++) {
+      timeLabels += `<span class="tt-hour-lbl tnum" style="top:${(h - startHour) * hourPx}px">${String(h).padStart(2, '0')}:00</span>`;
     }
 
     const dayCols = daysToShow.map(day => {
       const dayEvs = visible.filter(e => e.day === day);
+      const hasSmallGroup = dayEvs.some(e => e.id !== 'whole_cohort');
       const laid = layoutDayEvents(dayEvs);
       const blocks = laid.map(({ ev, col, totalCols }) => {
         const top = ((toMins(ev.start) - startHour * 60) / 60) * hourPx;
@@ -484,7 +513,7 @@
         if (otherEventSigs && ev.id !== 'whole_cohort') {
           const isExactSame = otherEventSigs.has(eventSignature(ev));
           if (isExactSame && dimSame) diffClass = 'is-dimmed';
-          else if (!isExactSame) diffClass = side === 'a' ? 'is-diff-a' : side === 'b' ? 'is-diff-b' : 'is-diff';
+          else if (!isExactSame) diffClass = side === 'a' ? 'is-diff-a' : side === 'b' ? 'is-diff-b' : '';
         } else if (otherEventSigs && ev.id === 'whole_cohort' && dimSame) {
           diffClass = 'is-dimmed';
         }
@@ -500,7 +529,11 @@
         `;
       }).join('');
 
-      return `<div class="tt-day-col" style="height:${totalHeight}px; --hour-px:${hourPx}px;">${blocks}</div>`;
+      const freeTag = (showFreeBadges && week > 0 && !hasSmallGroup && day !== 'Monday')
+        ? `<span class="tt-free-badge">Free</span>`
+        : '';
+
+      return `<div class="tt-day-col" style="height:${totalHeight}px; --hour-px:${hourPx}px;">${blocks}${freeTag}</div>`;
     }).join('');
 
     return `
@@ -517,7 +550,7 @@
   function buildOverlayTimetableHTML(gA, gB, opts = {}) {
     const week = opts.week ?? 0;
     const showWholeCohort = opts.showWholeCohort ?? false;
-    const hourPx = 52;
+    const hourPx = 50;
     const startHour = showWholeCohort ? 8 : 10;
     const endHour = 18;
     const totalHeight = (endHour - startHour) * hourPx;
@@ -525,20 +558,12 @@
 
     const evsA = filterEventsForView(gA.events, week, showWholeCohort);
     const evsB = filterEventsForView(gB.events, week, showWholeCohort);
-
     const sigsB = new Set(evsB.map(eventSignature));
     const sigsA = new Set(evsA.map(eventSignature));
 
     const merged = [];
-    for (const ev of evsA) {
-      const same = sigsB.has(eventSignature(ev));
-      merged.push({ ...ev, _ov: same ? 'same' : 'a' });
-    }
-    for (const ev of evsB) {
-      if (!sigsA.has(eventSignature(ev))) {
-        merged.push({ ...ev, _ov: 'b' });
-      }
-    }
+    for (const ev of evsA) merged.push({ ...ev, _ov: sigsB.has(eventSignature(ev)) ? 'same' : 'a' });
+    for (const ev of evsB) if (!sigsA.has(eventSignature(ev))) merged.push({ ...ev, _ov: 'b' });
 
     const headerCells = `<div></div>` + daysToShow.map(d => `<div class="tt-day-hdr">${SHORT_DAYS[d]}</div>`).join('');
     let timeLabels = '';
@@ -547,14 +572,12 @@
     }
 
     const dayCols = daysToShow.map(day => {
-      const dayEvs = merged.filter(e => e.day === day);
-      const laid = layoutDayEvents(dayEvs);
+      const laid = layoutDayEvents(merged.filter(e => e.day === day));
       const blocks = laid.map(({ ev, col, totalCols }) => {
         const top = ((toMins(ev.start) - startHour * 60) / 60) * hourPx;
         const height = Math.max(24, ((toMins(ev.end) - toMins(ev.start)) / 60) * hourPx - 2);
         const widthPct = 100 / totalCols;
         const leftPct = col * widthPct;
-
         const tag = ev._ov === 'same' ? 'BOTH' : ev._ov === 'a' ? `G${gA.group}` : `G${gB.group}`;
         const dim = ev._ov === 'same' && state.dimSame ? 'is-dimmed' : '';
         const titleAttr = `[${tag}] ${ev.name}\n${ev.day} ${ev.start}–${ev.end}\n${ev.weeksLabel}`;
@@ -589,13 +612,12 @@
   function populateCompareSelects() {
     const selA = document.getElementById('selectA');
     const selB = document.getElementById('selectB');
-    const streams = ['A', 'B', 'C', 'D'];
-    const html = streams.map(s => {
+    const html = ['A', 'B', 'C', 'D'].map(s => {
       const info = DATA.meta.streams[s];
       const opts = GROUPS.filter(g => g.stream === s).map(g =>
-        `<option value="${g.group}">Group ${g.group} — FHE ${g.summary.fhe}, Anat ${g.summary.anatPath} (${g.metrics.starts10am}×10am, ${g.metrics.freeFri} free Fri)</option>`
+        `<option value="${g.group}">Group ${g.group} · FHE ${g.summary.fhe} · ${g.metrics.starts10am}×10am · ${g.metrics.freeFri} Fri</option>`
       ).join('');
-      return `<optgroup label="${info.label} (Groups ${info.groups} · TBL ${info.tbl})">${opts}</optgroup>`;
+      return `<optgroup label="${info.label} (${info.groups} · ${info.tbl})">${opts}</optgroup>`;
     }).join('');
     selA.innerHTML = html;
     selB.innerHTML = html;
@@ -605,11 +627,14 @@
 
   function renderWeekBar() {
     const bar = document.getElementById('weekBar');
-    let html = `<span class="week-bar-label">Week:</span>`;
-    html += `<button class="wk-btn" data-week="0" aria-pressed="${state.week === 0}">All 1–16</button>`;
+    let html = `
+      <button class="step-arrow" style="width:27px; height:27px; font-size:13px;" data-cmp-step="-1" ${state.week <= 0 ? 'disabled' : ''} aria-label="Previous week">←</button>
+      <button class="wk-btn" data-week="0" aria-pressed="${state.week === 0}">All</button>
+    `;
     for (let w = 1; w <= 16; w++) {
       html += `<button class="wk-btn tnum" data-week="${w}" aria-pressed="${state.week === w}">${w}</button>`;
     }
+    html += `<button class="step-arrow" style="width:27px; height:27px; font-size:13px;" data-cmp-step="1" ${state.week >= 16 ? 'disabled' : ''} aria-label="Next week">→</button>`;
     bar.innerHTML = html;
   }
 
@@ -629,7 +654,6 @@
 
     renderWeekBar();
 
-    // Compute activity-level differences
     const diffRows = ACTIVITY_ORDER.map(act => {
       const evsA = gA.events.filter(e => e.id === act.id);
       const evsB = gB.events.filter(e => e.id === act.id);
@@ -642,35 +666,26 @@
       const slotA = evsA.map(eventSlotSig).sort().join(';');
       const slotB = evsB.map(eventSlotSig).sort().join(';');
 
-      let status = 'moved';
-      let statusLabel = 'Different slot';
-      if (sigA === sigB) {
-        status = 'same';
-        statusLabel = 'Identical';
-      } else if (slotA === slotB) {
-        status = 'weeks';
-        statusLabel = 'Same slot, diff weeks';
-      }
+      let status = 'moved', statusLabel = 'Moved';
+      if (sigA === sigB) { status = 'same'; statusLabel = 'Same'; }
+      else if (slotA === slotB) { status = 'weeks'; statusLabel = 'Diff weeks'; }
       return { act, htmlA: fmtList(evsA), htmlB: fmtList(evsB), status, statusLabel };
     });
 
     const sameCount = diffRows.filter(r => r.status === 'same').length;
     const movedCount = diffRows.filter(r => r.status === 'moved').length;
-    const weeksOnlyCount = diffRows.filter(r => r.status === 'weeks').length;
+    const verdictLabel = gA.group === gB.group
+      ? 'Identical group'
+      : movedCount <= 3
+        ? `Very similar · ${sameCount}/14 match`
+        : `${movedCount}/14 moved · ${sameCount} identical`;
 
-    let verdictLabel = '';
-    if (gA.group === gB.group) verdictLabel = 'Same group selected!';
-    else if (movedCount <= 3) verdictLabel = `Very similar (${sameCount}/14 identical, only ${movedCount} moved)`;
-    else if (movedCount <= 7) verdictLabel = `Moderately different (${movedCount}/14 activities moved)`;
-    else verdictLabel = `Major schedule difference (${movedCount}/14 activities moved${weeksOnlyCount ? `, ${weeksOnlyCount} week-shifted` : ''})`;
-
-    // Head-to-head metrics
     const metricDefs = [
       { key: 'starts10am', label: '10am starts', lowerBetter: true, unit: '' },
       { key: 'pracs10am', label: '10am pracs', lowerBetter: true, unit: '' },
-      { key: 'freeFri', label: 'Free Fridays', lowerBetter: false, unit: '/16' },
+      { key: 'freeFri', label: 'Free Fri', lowerBetter: false, unit: '/16' },
       { key: 'late5pm', label: '5pm+ ends', lowerBetter: true, unit: '' },
-      { key: 'freeTotal', label: 'Free Tue–Fri', lowerBetter: false, unit: '' },
+      { key: 'freeTotal', label: 'Free days', lowerBetter: false, unit: '' },
       { key: 'gapHours', label: 'Dead gaps', lowerBetter: true, unit: 'h' },
     ];
 
@@ -678,15 +693,13 @@
       const va = gA.metrics[md.key];
       const vb = gB.metrics[md.key];
       const diff = Number((va - vb).toFixed(1));
-      let winTxt = 'Tie';
-      let winCls = '';
+      let winTxt = 'Tie', winCls = '';
       if (diff !== 0) {
         const aWins = md.lowerBetter ? va < vb : va > vb;
         const abs = Math.abs(diff);
         winCls = aWins ? 'win-a' : 'win-b';
-        winTxt = aWins
-          ? `G${gA.group} better by ${abs}${md.unit}`
-          : `G${gB.group} better by ${abs}${md.unit}`;
+        winTxt = aWins ? `G${gA.group} −${abs}${md.unit}` : `G${gB.group} −${abs}${md.unit}`;
+        if (!md.lowerBetter) winTxt = aWins ? `G${gA.group} +${abs}${md.unit}` : `G${gB.group} +${abs}${md.unit}`;
       }
       return `
         <div class="delta-card tnum">
@@ -703,26 +716,25 @@
 
     document.getElementById('diffVerdict').innerHTML = `
       <div class="dv-header">
-        <h3>Group ${gA.group} <span style="color:var(--ink-3); font-family:var(--sans); font-size:15px;">vs</span> Group ${gB.group}</h3>
+        <h3>Group ${gA.group} <span style="color:var(--ink-3); font-size:15px;">vs</span> Group ${gB.group}</h3>
         <span class="dv-badge">${verdictLabel}</span>
       </div>
       <div class="delta-grid">${deltaCards}</div>
     `;
 
-    // Render timetables (side-by-side or single-grid overlay)
     const ttPair = document.getElementById('ttPair');
     ttPair.classList.toggle('overlay-mode', state.overlay);
-    const weekLabel = state.week === 0 ? 'All Weeks 1–16' : `Week ${state.week}`;
+    const weekLabel = state.week === 0 ? 'All weeks' : `Week ${state.week}`;
 
     if (state.overlay) {
       ttPair.innerHTML = `
         <div class="tt-card">
           <div class="tt-card-head">
-            <h4>Overlay: Group ${gA.group} &amp; Group ${gB.group} <span style="font-size:12px; color:var(--ink-3); font-family:var(--mono); font-weight:500;">· ${weekLabel}</span></h4>
+            <h4>G${gA.group} + G${gB.group} <span style="font-size:12px; color:var(--ink-3); font-family:var(--mono);">· ${weekLabel}</span></h4>
             <div class="tt-legend">
-              <span class="leg-item"><span class="leg-swatch" style="background:var(--a-soft); border-color:var(--a-color)"></span>Only Group ${gA.group}</span>
-              <span class="leg-item"><span class="leg-swatch" style="background:var(--b-soft); border-color:var(--b-color)"></span>Only Group ${gB.group}</span>
-              <span class="leg-item"><span class="leg-swatch" style="background:rgba(10,10,10,0.06); border-color:var(--line-2)"></span>Identical in both</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:var(--a-soft); border-color:var(--a-color)"></span>Only G${gA.group}</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:var(--b-soft); border-color:var(--b-color)"></span>Only G${gB.group}</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:rgba(10,10,10,0.06); border-color:var(--line-2)"></span>Both</span>
             </div>
           </div>
           ${buildOverlayTimetableHTML(gA, gB, { week: state.week, showWholeCohort: state.showWholeCohort })}
@@ -731,35 +743,32 @@
     } else {
       const sigsA = new Set(filterEventsForView(gA.events, state.week, state.showWholeCohort).map(eventSignature));
       const sigsB = new Set(filterEventsForView(gB.events, state.week, state.showWholeCohort).map(eventSignature));
-
       ttPair.innerHTML = `
         <div class="tt-card">
           <div class="tt-card-head">
-            <h4><span class="dot-a"></span> Group ${gA.group} <span class="stream-badge s-${gA.stream}">Stream ${gA.stream}</span></h4>
-            <span style="font-size:12px; color:var(--ink-3); font-weight:600;">${weekLabel}${gA.quirks.length ? ` · ⚠ ${gA.quirks.length} quirk` : ''}</span>
+            <h4><span class="dot-a"></span> Group ${gA.group} <span class="stream-badge s-${gA.stream}">S${gA.stream}</span></h4>
+            <span style="font-size:11.5px; color:var(--ink-3); font-family:var(--mono);">${weekLabel}${gA.quirks.length ? ` · ⚠ ${gA.quirks.length}` : ''}</span>
           </div>
-          ${buildSingleTimetableHTML(gA, { week: state.week, showWholeCohort: state.showWholeCohort, otherEventSigs: sigsB, dimSame: state.dimSame, side: 'a' })}
+          ${buildSingleTimetableHTML(gA, { week: state.week, showWholeCohort: state.showWholeCohort, otherEventSigs: sigsB, dimSame: state.dimSame, side: 'a', showFreeBadges: state.week > 0 })}
         </div>
         <div class="tt-card">
           <div class="tt-card-head">
-            <h4><span class="dot-b"></span> Group ${gB.group} <span class="stream-badge s-${gB.stream}">Stream ${gB.stream}</span></h4>
-            <span style="font-size:12px; color:var(--ink-3); font-weight:600;">${weekLabel}${gB.quirks.length ? ` · ⚠ ${gB.quirks.length} quirk` : ''}</span>
+            <h4><span class="dot-b"></span> Group ${gB.group} <span class="stream-badge s-${gB.stream}">S${gB.stream}</span></h4>
+            <span style="font-size:11.5px; color:var(--ink-3); font-family:var(--mono);">${weekLabel}${gB.quirks.length ? ` · ⚠ ${gB.quirks.length}` : ''}</span>
           </div>
-          ${buildSingleTimetableHTML(gB, { week: state.week, showWholeCohort: state.showWholeCohort, otherEventSigs: sigsA, dimSame: state.dimSame, side: 'b' })}
+          ${buildSingleTimetableHTML(gB, { week: state.week, showWholeCohort: state.showWholeCohort, otherEventSigs: sigsA, dimSame: state.dimSame, side: 'b', showFreeBadges: state.week > 0 })}
         </div>
       `;
     }
 
-    // Activity Diff Table
-    document.getElementById('thGroupA').innerHTML = `<span class="dot-a" style="margin-right:5px;"></span>Group ${gA.group}`;
-    document.getElementById('thGroupB').innerHTML = `<span class="dot-b" style="margin-right:5px;"></span>Group ${gB.group}`;
+    document.getElementById('thGroupA').innerHTML = `<span class="dot-a" style="margin-right:5px;"></span>G${gA.group}`;
+    document.getElementById('thGroupB').innerHTML = `<span class="dot-b" style="margin-right:5px;"></span>G${gB.group}`;
 
     const visibleRows = state.onlyDiffRows ? diffRows.filter(r => r.status !== 'same') : diffRows;
     const tbody = document.getElementById('diffTableBody');
-    if (visibleRows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--ink-3); padding:18px;">No differences between Group ${gA.group} and Group ${gB.group}!</td></tr>`;
-    } else {
-      tbody.innerHTML = visibleRows.map(r => `
+    tbody.innerHTML = visibleRows.length === 0
+      ? `<tr><td colspan="4" style="text-align:center; color:var(--ink-3); padding:16px;">No differences!</td></tr>`
+      : visibleRows.map(r => `
         <tr class="${r.status === 'same' ? 'row-same' : 'row-diff'}">
           <td><strong>${r.act.label}</strong></td>
           <td class="tnum">${r.htmlA}</td>
@@ -767,37 +776,29 @@
           <td><span class="status-pill ${r.status}">${r.statusLabel}</span></td>
         </tr>
       `).join('');
-    }
   }
 
   /* ---------- Render All 38 Matrix ---------- */
   function renderMatrix() {
-    // 4 Stream cards
-    const sBox = document.getElementById('streamsOverview');
-    sBox.innerHTML = ['A', 'B', 'C', 'D'].map(s => {
+    document.getElementById('streamsOverview').innerHTML = ['A', 'B', 'C', 'D'].map(s => {
       const info = DATA.meta.streams[s];
-      const active = state.matrixStream === s;
       return `
-        <button type="button" class="stream-card ${active ? 'active' : ''}" data-stream="${s}">
+        <button type="button" class="stream-card ${state.matrixStream === s ? 'active' : ''}" data-stream="${s}">
           <div class="sc-top">
             <span class="stream-badge s-${s}">${info.label}</span>
-            <span style="font-size:12px; font-weight:700; color:var(--ink-2);">Groups ${info.groups}</span>
+            <span style="font-family:var(--mono); font-size:11px; font-weight:700; color:var(--ink-2);">G${info.groups}</span>
           </div>
-          <div class="sc-tbl">TBL: ${info.tbl}</div>
-          <div class="sc-desc">${info.desc}</div>
+          <div class="sc-tbl">${info.tbl}</div>
         </button>
       `;
     }).join('');
 
-    // Filter chips
-    const fBox = document.getElementById('matrixFilters');
-    fBox.innerHTML = ['ALL', 'A', 'B', 'C', 'D'].map(s => `
+    document.getElementById('matrixFilters').innerHTML = ['ALL', 'A', 'B', 'C', 'D'].map(s => `
       <button type="button" class="preset-chip ${state.matrixStream === s ? 'active' : ''}" data-stream="${s}">
         ${s === 'ALL' ? 'All 38' : `Stream ${s}`}
       </button>
     `).join('');
 
-    // Sort header indicators
     document.querySelectorAll('#matrixTable th.sortable').forEach(th => {
       const k = th.dataset.sort;
       const isSorted = state.matrixSort === k;
@@ -807,10 +808,7 @@
       th.textContent = isSorted ? `${base} ${state.matrixDir === 1 ? '▲' : '▼'}` : base;
     });
 
-    const filtered = state.matrixStream === 'ALL'
-      ? [...GROUPS]
-      : GROUPS.filter(g => g.stream === state.matrixStream);
-
+    const filtered = state.matrixStream === 'ALL' ? [...GROUPS] : GROUPS.filter(g => g.stream === state.matrixStream);
     filtered.sort((a, b) => {
       const va = state.matrixSort === 'group' ? a.group : a.metrics[state.matrixSort];
       const vb = state.matrixSort === 'group' ? b.group : b.metrics[state.matrixSort];
@@ -821,12 +819,7 @@
       const ratio = lowerBetter ? normLowBest(val, key) : normHighBest(val, key);
       const width = Math.max(8, Math.round((val / (BOUNDS[key].max || 1)) * 100));
       const color = ratio >= 0.65 ? 'var(--a-color)' : ratio <= 0.3 ? 'var(--b-color)' : 'var(--ink)';
-      return `
-        <div class="heat-cell tnum">
-          <span style="min-width:34px; font-weight:600;">${val}${suffix}</span>
-          <span class="heat-bar"><i style="width:${width}%; background:${color};"></i></span>
-        </div>
-      `;
+      return `<div class="heat-cell tnum"><span style="min-width:32px; font-weight:600;">${val}${suffix}</span><span class="heat-bar"><i style="width:${width}%; background:${color};"></i></span></div>`;
     }
 
     document.getElementById('matrixBody').innerHTML = filtered.map(g => {
@@ -834,11 +827,8 @@
       const isPinned = state.shortlist.includes(g.group);
       return `
         <tr>
-          <td class="tnum">
-            <strong>G${g.group}</strong>
-            ${g.quirks.length ? `<span title="${escapeAttr(g.quirks.join(' • '))}" style="color:var(--b-color); margin-left:3px; cursor:help;">⚠</span>` : ''}
-          </td>
-          <td><span class="stream-badge s-${g.stream}">S${g.stream}</span> <span style="font-size:12px; color:var(--ink-2);">${g.summary.tblDays} ${g.summary.tblTime.split('–')[0]}</span></td>
+          <td class="tnum"><strong>G${g.group}</strong>${g.quirks.length ? `<span title="${escapeAttr(g.quirks.join(' • '))}" style="color:var(--b-color); margin-left:3px; cursor:help;">⚠</span>` : ''}</td>
+          <td><span class="stream-badge s-${g.stream}">S${g.stream}</span> <span style="font-family:var(--mono); font-size:11px; color:var(--ink-2);">${g.summary.tblDays} ${g.summary.tblTime.split('–')[0]}</span></td>
           <td class="tnum" style="white-space:nowrap;">${g.summary.fhe}</td>
           <td class="tnum" style="white-space:nowrap;">${g.summary.anatPath}</td>
           <td>${heatCell(m.starts10am, 'starts10am', true)}</td>
@@ -848,61 +838,47 @@
           <td>${heatCell(m.freeTotal, 'freeTotal', false)}</td>
           <td>${heatCell(m.gapHours, 'gapHours', true, 'h')}</td>
           <td style="white-space:nowrap;">
-            <button class="btn xs ghost" data-set-a="${g.group}" title="Load as Group A">A</button>
-            <button class="btn xs ghost" data-set-b="${g.group}" title="Load as Group B">B</button>
-            <button class="btn xs ${isPinned ? 'pinned' : 'ghost'}" data-pin-m="${g.group}" title="Pin to shortlist">${isPinned ? '★' : '☆'}</button>
+            <button class="btn xs ghost" data-set-a="${g.group}">A</button>
+            <button class="btn xs ghost" data-set-b="${g.group}">B</button>
+            <button class="btn xs ${isPinned ? 'pinned' : 'ghost'}" data-pin-m="${g.group}">${isPinned ? '★' : '☆'}</button>
           </td>
         </tr>
       `;
     }).join('');
 
-    // Quirks list
-    const quirksEl = document.getElementById('quirksList');
-    quirksEl.innerHTML = GROUPS.filter(g => g.quirks.length > 0).map(g =>
-      `<li><strong>Group ${g.group}:</strong> ${g.quirks.join('; ')}</li>`
+    document.getElementById('quirksList').innerHTML = GROUPS.filter(g => g.quirks.length > 0).map(g =>
+      `<li><strong>G${g.group}:</strong> ${g.quirks.join('; ')}</li>`
     ).join('');
   }
 
   /* ---------- Shortlist Dock ---------- */
   function renderShortlist() {
     const dock = document.getElementById('shortlistDock');
-    if (state.shortlist.length === 0) {
-      dock.hidden = true;
-      return;
-    }
+    if (state.shortlist.length === 0) { dock.hidden = true; return; }
     dock.hidden = false;
     document.getElementById('shortlistChips').innerHTML = state.shortlist.map((gnum, i) => `
-      <button type="button" class="sl-chip tnum" data-unpin="${gnum}" title="Click to remove Group ${gnum}">
-        #${i + 1} G${gnum} ×
-      </button>
+      <button type="button" class="sl-chip tnum" data-unpin="${gnum}">#${i + 1} G${gnum} ×</button>
     `).join('');
     document.getElementById('slCompareBtn').hidden = state.shortlist.length < 2;
   }
 
   function togglePin(gnum) {
     const idx = state.shortlist.indexOf(gnum);
-    if (idx >= 0) {
-      state.shortlist.splice(idx, 1);
-      showToast(`Removed Group ${gnum} from shortlist`);
-    } else {
-      state.shortlist.push(gnum);
-      showToast(`Pinned Group ${gnum} (#${state.shortlist.length} in shortlist)`);
-    }
+    if (idx >= 0) { state.shortlist.splice(idx, 1); showToast(`Removed G${gnum}`); }
+    else { state.shortlist.push(gnum); showToast(`Pinned G${gnum} (#${state.shortlist.length})`); }
     saveShortlist();
     renderShortlist();
     if (state.tab === 'finder') renderFinderResults();
     if (state.tab === 'matrix') renderMatrix();
   }
 
-  /* ---------- Navigation & URL Hash ---------- */
+  /* ---------- Navigation & Hash ---------- */
   function switchTab(tabName) {
     state.tab = tabName;
     document.querySelectorAll('.tab-seg button').forEach(btn => {
       btn.setAttribute('aria-selected', String(btn.dataset.tab === tabName));
     });
-    document.querySelectorAll('.view').forEach(v => {
-      v.hidden = v.id !== `view-${tabName}`;
-    });
+    document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== `view-${tabName}`; });
     if (tabName === 'finder') renderFinderResults();
     if (tabName === 'compare') renderCompare();
     if (tabName === 'matrix') renderMatrix();
@@ -955,11 +931,7 @@
     const layers = Array.from(document.querySelectorAll('.parallax-layer'));
     const heroLens = document.getElementById('heroLens');
 
-    let mouseX = 0;
-    let mouseY = 0;
-    let curX = 0;
-    let curY = 0;
-    let rafId = null;
+    let mouseX = 0, mouseY = 0, curX = 0, curY = 0, rafId = null;
 
     function applyState() {
       document.body.classList.toggle('no-parallax', !enabled);
@@ -997,13 +969,11 @@
         heroLens.style.transform = `translate3d(${lx.toFixed(1)}px, 0, 0)`;
         const refract = heroLens.querySelector('.art-num-refract');
         if (refract) {
-          refract.style.transform = `translate(${(7 - lx * 0.6).toFixed(1)}px, ${(-6 + curY * 6).toFixed(1)}px) rotate(-7deg) scaleX(1.04)`;
+          refract.style.transform = `translate(${(6 - lx * 0.6).toFixed(1)}px, ${(-5 + curY * 5).toFixed(1)}px) rotate(-7deg) scaleX(1.04)`;
         }
       }
 
-      if (Math.abs(mouseX - curX) > 0.002 || Math.abs(mouseY - curY) > 0.002) {
-        scheduleTick();
-      }
+      if (Math.abs(mouseX - curX) > 0.002 || Math.abs(mouseY - curY) > 0.002) scheduleTick();
     }
 
     function scheduleTick() {
@@ -1024,29 +994,19 @@
         enabled = !enabled;
         try { localStorage.setItem('medi7100-parallax', enabled ? '1' : '0'); } catch {}
         applyState();
-        showToast(enabled ? 'Parallax depth enabled' : 'Parallax depth paused');
+        showToast(enabled ? 'Prism parallax on' : 'Prism parallax off');
       });
     }
-
     applyState();
-  }
-
-  function escapeAttr(str) {
-    return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   /* ---------- Event Wiring ---------- */
   function bindEvents() {
-    // Top tabs
     document.querySelectorAll('.tab-seg button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        switchTab(btn.dataset.tab);
-        updateHash();
-      });
+      btn.addEventListener('click', () => { switchTab(btn.dataset.tab); updateHash(); });
     });
 
-    // Reality strip quick-sort jumps
-    document.querySelectorAll('.spread-pill').forEach(btn => {
+    document.querySelectorAll('[data-jump-sort]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.jumpSort;
         state.matrixSort = key;
@@ -1057,24 +1017,20 @@
       });
     });
 
-    // Quiz presets
     document.getElementById('presetsRow').addEventListener('click', e => {
       const btn = e.target.closest('.preset-chip');
       if (!btn) return;
-      const preset = btn.dataset.preset;
-      state.prefs = { ...PRESETS[preset] };
-      state.activePreset = preset;
+      state.prefs = { ...PRESETS[btn.dataset.preset] };
+      state.activePreset = btn.dataset.preset;
       renderQuiz();
       renderFinderResults();
     });
 
-    // Quiz choice clicks
     document.getElementById('quizQuestions').addEventListener('click', e => {
       const btn = e.target.closest('.choice-btn');
       if (!btn) return;
-      const qid = btn.dataset.qid;
       const raw = btn.dataset.val;
-      state.prefs[qid] = /^\d+$/.test(raw) ? Number(raw) : raw;
+      state.prefs[btn.dataset.qid] = /^\d+$/.test(raw) ? Number(raw) : raw;
       state.activePreset = null;
       renderQuiz();
       renderFinderResults();
@@ -1092,15 +1048,35 @@
       renderFinderResults();
     });
 
-    // Rank card actions
+    // Rank cards + inline timetable preview controls
     document.getElementById('rankList').addEventListener('click', e => {
+      const modeBtn = e.target.closest('[data-pv-mode]');
+      if (modeBtn) {
+        state.previewMode = modeBtn.dataset.pvMode;
+        renderFinderResults();
+        return;
+      }
+      const stepBtn = e.target.closest('[data-pv-step]');
+      if (stepBtn) {
+        const delta = Number(stepBtn.dataset.pvStep);
+        state.previewMode = 'week';
+        state.previewWeek = Math.min(16, Math.max(1, state.previewWeek + delta));
+        renderFinderResults();
+        return;
+      }
+      const wkPip = e.target.closest('[data-pv-week]');
+      if (wkPip) {
+        state.previewMode = 'week';
+        state.previewWeek = Number(wkPip.dataset.pvWeek);
+        renderFinderResults();
+        return;
+      }
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
       const g = Number(btn.dataset.g);
       const act = btn.dataset.action;
-      if (act === 'pin') {
-        togglePin(g);
-      } else if (act === 'preview') {
+      if (act === 'pin') togglePin(g);
+      else if (act === 'preview') {
         state.expandedInline = state.expandedInline === g ? null : g;
         renderFinderResults();
       } else if (act === 'cmp-vs-top') {
@@ -1108,6 +1084,37 @@
         const top1 = ranked[0].group.group;
         const top2 = ranked[1].group.group;
         openCompare(g === top1 ? top1 : top1, g === top1 ? top2 : g);
+      }
+    });
+
+    document.getElementById('rankList').addEventListener('change', e => {
+      if (e.target.matches('[data-pv-wc]')) {
+        state.previewWholeCohort = e.target.checked;
+        renderFinderResults();
+      }
+    });
+
+    // Keyboard ← / → arrow navigation for week-by-week stepping!
+    document.addEventListener('keydown', e => {
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const delta = e.key === 'ArrowRight' ? 1 : -1;
+
+      if (state.tab === 'finder' && state.expandedInline !== null) {
+        e.preventDefault();
+        if (state.previewMode === 'all') {
+          state.previewMode = 'week';
+          state.previewWeek = delta > 0 ? 1 : 16;
+        } else {
+          state.previewWeek = Math.min(16, Math.max(1, state.previewWeek + delta));
+        }
+        renderFinderResults();
+      } else if (state.tab === 'compare') {
+        e.preventDefault();
+        state.week = Math.min(16, Math.max(0, state.week + delta));
+        renderCompare();
+        updateHash();
       }
     });
 
@@ -1128,39 +1135,29 @@
       updateHash();
     });
     document.getElementById('weekBar').addEventListener('click', e => {
+      const step = e.target.closest('[data-cmp-step]');
+      if (step) {
+        state.week = Math.min(16, Math.max(0, state.week + Number(step.dataset.cmpStep)));
+        renderCompare();
+        updateHash();
+        return;
+      }
       const btn = e.target.closest('.wk-btn');
       if (!btn) return;
       state.week = Number(btn.dataset.week);
       renderCompare();
       updateHash();
     });
-    document.getElementById('chkOverlay').addEventListener('change', e => {
-      state.overlay = e.target.checked;
-      renderCompare();
-    });
-    document.getElementById('chkDimSame').addEventListener('change', e => {
-      state.dimSame = e.target.checked;
-      renderCompare();
-    });
-    document.getElementById('chkWholeCohort').addEventListener('change', e => {
-      state.showWholeCohort = e.target.checked;
-      renderCompare();
-    });
-    document.getElementById('chkOnlyDiffRows').addEventListener('change', e => {
-      state.onlyDiffRows = e.target.checked;
-      renderCompare();
-    });
+    document.getElementById('chkOverlay').addEventListener('change', e => { state.overlay = e.target.checked; renderCompare(); });
+    document.getElementById('chkDimSame').addEventListener('change', e => { state.dimSame = e.target.checked; renderCompare(); });
+    document.getElementById('chkWholeCohort').addEventListener('change', e => { state.showWholeCohort = e.target.checked; renderCompare(); });
+    document.getElementById('chkOnlyDiffRows').addEventListener('change', e => { state.onlyDiffRows = e.target.checked; renderCompare(); });
     document.getElementById('shareCompareBtn').addEventListener('click', () => {
       updateHash();
-      const url = location.href;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => showToast('Comparison link copied!')).catch(() => showToast(url));
-      } else {
-        showToast('URL updated in address bar');
-      }
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(() => showToast('Link copied!'));
     });
 
-    // Matrix stream filters + sorting + quick compare buttons
+    // Matrix
     const onStreamFilter = e => {
       const btn = e.target.closest('[data-stream]');
       if (!btn) return;
@@ -1175,9 +1172,8 @@
       const th = e.target.closest('th.sortable');
       if (!th) return;
       const key = th.dataset.sort;
-      if (state.matrixSort === key) {
-        state.matrixDir *= -1;
-      } else {
+      if (state.matrixSort === key) state.matrixDir *= -1;
+      else {
         state.matrixSort = key;
         state.matrixDir = (key === 'freeFri' || key === 'freeTotal') ? -1 : 1;
       }
@@ -1186,21 +1182,9 @@
 
     document.getElementById('matrixBody').addEventListener('click', e => {
       const btnA = e.target.closest('[data-set-a]');
-      if (btnA) {
-        state.compareA = Number(btnA.dataset.setA);
-        showToast(`Loaded Group ${state.compareA} as Group A`);
-        switchTab('compare');
-        updateHash();
-        return;
-      }
+      if (btnA) { state.compareA = Number(btnA.dataset.setA); switchTab('compare'); updateHash(); return; }
       const btnB = e.target.closest('[data-set-b]');
-      if (btnB) {
-        state.compareB = Number(btnB.dataset.setB);
-        showToast(`Loaded Group ${state.compareB} as Group B`);
-        switchTab('compare');
-        updateHash();
-        return;
-      }
+      if (btnB) { state.compareB = Number(btnB.dataset.setB); switchTab('compare'); updateHash(); return; }
       const btnP = e.target.closest('[data-pin-m]');
       if (btnP) togglePin(Number(btnP.dataset.pinM));
     });
@@ -1215,9 +1199,7 @@
     });
     document.getElementById('slCopyBtn').addEventListener('click', () => {
       const text = state.shortlist.map((g, i) => `${i + 1}. Group ${g} (Stream ${BY_NUM[g].stream} · TBL ${BY_NUM[g].summary.tblDays} ${BY_NUM[g].summary.tblTime})`).join('\n');
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => showToast('Preference shortlist copied!'));
-      }
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('Shortlist copied!'));
     });
   }
 
