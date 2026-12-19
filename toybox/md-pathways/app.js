@@ -720,9 +720,9 @@
           <div class="tt-card-head">
             <h4>Overlay: Group ${gA.group} &amp; Group ${gB.group} <span style="font-size:12px; color:var(--ink-3); font-family:var(--mono); font-weight:500;">· ${weekLabel}</span></h4>
             <div class="tt-legend">
-              <span class="leg-item"><span class="leg-swatch" style="background:var(--cyan-soft); border-color:var(--cyan)"></span>Only Group ${gA.group}</span>
-              <span class="leg-item"><span class="leg-swatch" style="background:var(--amber-soft); border-color:var(--amber)"></span>Only Group ${gB.group}</span>
-              <span class="leg-item"><span class="leg-swatch" style="background:rgba(160,220,248,0.08); border-color:var(--line-2)"></span>Identical in both</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:var(--a-soft); border-color:var(--a-color)"></span>Only Group ${gA.group}</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:var(--b-soft); border-color:var(--b-color)"></span>Only Group ${gB.group}</span>
+              <span class="leg-item"><span class="leg-swatch" style="background:rgba(10,10,10,0.06); border-color:var(--line-2)"></span>Identical in both</span>
             </div>
           </div>
           ${buildOverlayTimetableHTML(gA, gB, { week: state.week, showWholeCohort: state.showWholeCohort })}
@@ -820,7 +820,7 @@
     function heatCell(val, key, lowerBetter, suffix = '') {
       const ratio = lowerBetter ? normLowBest(val, key) : normHighBest(val, key);
       const width = Math.max(8, Math.round((val / (BOUNDS[key].max || 1)) * 100));
-      const color = ratio >= 0.65 ? 'var(--cyan)' : ratio <= 0.3 ? 'var(--amber)' : 'var(--ice)';
+      const color = ratio >= 0.65 ? 'var(--a-color)' : ratio <= 0.3 ? 'var(--b-color)' : 'var(--ink)';
       return `
         <div class="heat-cell tnum">
           <span style="min-width:34px; font-weight:600;">${val}${suffix}</span>
@@ -836,7 +836,7 @@
         <tr>
           <td class="tnum">
             <strong>G${g.group}</strong>
-            ${g.quirks.length ? `<span title="${escapeAttr(g.quirks.join(' • '))}" style="color:var(--amber); margin-left:3px; cursor:help;">⚠</span>` : ''}
+            ${g.quirks.length ? `<span title="${escapeAttr(g.quirks.join(' • '))}" style="color:var(--b-color); margin-left:3px; cursor:help;">⚠</span>` : ''}
           </td>
           <td><span class="stream-badge s-${g.stream}">S${g.stream}</span> <span style="font-size:12px; color:var(--ink-2);">${g.summary.tblDays} ${g.summary.tblTime.split('–')[0]}</span></td>
           <td class="tnum" style="white-space:nowrap;">${g.summary.fhe}</td>
@@ -953,9 +953,7 @@
     let enabled = savedPref !== null ? savedPref === '1' : !prefersReduced;
 
     const layers = Array.from(document.querySelectorAll('.parallax-layer'));
-    const cgOuter = document.querySelector('#cubeGraphSvg .cg-outer');
-    const cgInner = document.querySelector('#cubeGraphSvg .cg-inner');
-    const cgNodes = document.querySelector('#cubeGraphSvg .cg-nodes');
+    const heroLens = document.getElementById('heroLens');
 
     let mouseX = 0;
     let mouseY = 0;
@@ -968,9 +966,11 @@
       if (motionBtn) motionBtn.setAttribute('aria-pressed', String(enabled));
       if (!enabled) {
         layers.forEach(el => { el.style.transform = ''; });
-        if (cgOuter) cgOuter.style.transform = '';
-        if (cgInner) cgInner.style.transform = '';
-        if (cgNodes) cgNodes.style.transform = '';
+        if (heroLens) {
+          heroLens.style.transform = '';
+          const refract = heroLens.querySelector('.art-num-refract');
+          if (refract) refract.style.transform = '';
+        }
       } else {
         scheduleTick();
       }
@@ -992,11 +992,13 @@
         el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
       }
 
-      if (cgOuter && cgInner && cgNodes) {
-        const rot = (Math.min(scrollY, 1200) * 0.025) + curX * 8;
-        cgOuter.style.transform = `rotate(${rot.toFixed(2)}deg)`;
-        cgInner.style.transform = `rotate(${(-rot * 0.65).toFixed(2)}deg) translate(${(curX * 3).toFixed(1)}px, ${(curY * 3).toFixed(1)}px)`;
-        cgNodes.style.transform = `rotate(${rot.toFixed(2)}deg)`;
+      if (heroLens) {
+        const lx = curX * 14;
+        heroLens.style.transform = `translate3d(${lx.toFixed(1)}px, 0, 0)`;
+        const refract = heroLens.querySelector('.art-num-refract');
+        if (refract) {
+          refract.style.transform = `translate(${(7 - lx * 0.6).toFixed(1)}px, ${(-6 + curY * 6).toFixed(1)}px) rotate(-7deg) scaleX(1.04)`;
+        }
       }
 
       if (Math.abs(mouseX - curX) > 0.002 || Math.abs(mouseY - curY) > 0.002) {
