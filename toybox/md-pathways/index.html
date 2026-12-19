@@ -65,6 +65,7 @@
       <button role="tab" id="tab-finder" aria-selected="true" data-tab="finder">Find mine</button>
       <button role="tab" id="tab-compare" aria-selected="false" data-tab="compare">Compare 2</button>
       <button role="tab" id="tab-matrix" aria-selected="false" data-tab="matrix">All 38</button>
+      <button role="tab" id="tab-sort" aria-selected="false" data-tab="sort">Sort</button>
     </div>
 
     <div class="top-actions">
@@ -283,6 +284,30 @@
         <ul id="quirksList"></ul>
       </div>
     </div>
+  </section>
+
+  <!-- ======================================================================
+       VIEW 4: SORT (VISUAL METRIC LEADERBOARD)
+       ====================================================================== -->
+  <section class="view" id="view-sort" role="tabpanel" aria-labelledby="tab-sort" hidden>
+    <div class="sort-controls glass-card">
+      <div class="sort-top-row">
+        <div>
+          <h3>Sort all 38 by one metric</h3>
+          <p class="results-meta" id="sortMeta"></p>
+        </div>
+        <div class="sort-right-controls">
+          <div class="pv-mode-seg" id="sortDirSeg" role="group" aria-label="Sort direction">
+            <button type="button" data-sort-dir="asc" aria-pressed="true">Low → High</button>
+            <button type="button" data-sort-dir="desc" aria-pressed="false">High → Low</button>
+          </div>
+          <div class="filter-chips" id="sortStreamFilters"></div>
+        </div>
+      </div>
+      <div class="sort-metric-pills" id="sortMetricPills"></div>
+    </div>
+
+    <div class="sort-board" id="sortBoard"></div>
   </section>
 
 </main>

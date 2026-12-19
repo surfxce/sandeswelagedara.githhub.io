@@ -127,6 +127,19 @@
     nogaps:      { avoid10am: 1, separatePracs: false, avoid10amPracs: 0, freeFri: 0, avoidLate: 1, avoidGaps: 2, tblStream: 'any', freeWeekday: 'none' },
   };
 
+  const SORT_METRICS = [
+    { key: 'starts10am', label: '10am starts', lowerBetter: true, unit: ' days', shortUnit: '' },
+    { key: 'pracs10am',  label: '10am pracs',  lowerBetter: true, unit: ' pracs', shortUnit: '' },
+    { key: 'freeFri',    label: 'Free Fridays', lowerBetter: false, unit: ' / 16', shortUnit: '/16' },
+    { key: 'freeTotal',  label: 'Free days (all)', lowerBetter: false, unit: ' / 64', shortUnit: '/64' },
+    { key: 'freeTue',    label: 'Free Tue',    lowerBetter: false, unit: ' / 16', shortUnit: '/16' },
+    { key: 'freeWed',    label: 'Free Wed',    lowerBetter: false, unit: ' / 16', shortUnit: '/16' },
+    { key: 'freeThu',    label: 'Free Thu',    lowerBetter: false, unit: ' / 16', shortUnit: '/16' },
+    { key: 'late5pm',    label: '5pm+ ends',   lowerBetter: true, unit: ' days', shortUnit: '' },
+    { key: 'gapHours',   label: 'Dead gaps',   lowerBetter: true, unit: 'h', shortUnit: 'h' },
+    { key: 'heavyDays',  label: 'Heavy 4h+ days', lowerBetter: true, unit: ' days', shortUnit: '' },
+  ];
+
   /* ---------- App State ---------- */
   const state = {
     tab: 'finder',
@@ -135,6 +148,7 @@
     penalizeQuirks: true,
     showAllRanked: false,
     expandedInline: null,
+    sortExpanded: null,
     previewMode: 'all', // 'all' | 'week'
     previewWeek: 1,     // 1..16 when previewMode === 'week'
     previewWholeCohort: false,
@@ -148,6 +162,9 @@
     matrixStream: 'ALL',
     matrixSort: 'group',
     matrixDir: 1,
+    sortMetric: 'starts10am',
+    sortDir: 'asc', // 'asc' (Low -> High) | 'desc' (High -> Low)
+    sortStream: 'ALL',
     shortlist: loadShortlist(),
   };
 
@@ -889,6 +906,83 @@
     ).join('');
   }
 
+  /* ---------- Render Sort Leaderboard (Tab 4) ---------- */
+  function renderSortView() {
+    const def = SORT_METRICS.find(m => m.key === state.sortMetric) || SORT_METRICS[0];
+    const b = BOUNDS[def.key];
+
+    // Direction buttons
+    document.querySelectorAll('#sortDirSeg button').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.sortDir === state.sortDir));
+    });
+
+    // Stream filter chips
+    document.getElementById('sortStreamFilters').innerHTML = ['ALL', 'A', 'B', 'C', 'D'].map(s => `
+      <button type="button" class="preset-chip ${state.sortStream === s ? 'active' : ''}" data-sort-stream="${s}">
+        ${s === 'ALL' ? 'All' : `S${s}`}
+      </button>
+    `).join('');
+
+    // Metric pills
+    document.getElementById('sortMetricPills').innerHTML = SORT_METRICS.map(m => {
+      const mb = BOUNDS[m.key];
+      return `
+        <button type="button" class="sort-metric-btn" data-sort-metric="${m.key}" aria-pressed="${m.key === def.key}">
+          <span>${m.label}</span>
+          <span class="sm-rng tnum">${mb.min}–${mb.max}${m.shortUnit === 'h' ? 'h' : ''}</span>
+        </button>
+      `;
+    }).join('');
+
+    const dirSign = state.sortDir === 'asc' ? 1 : -1;
+    const filtered = state.sortStream === 'ALL'
+      ? [...GROUPS]
+      : GROUPS.filter(g => g.stream === state.sortStream);
+
+    filtered.sort((a, bObj) => (a.metrics[def.key] - bObj.metrics[def.key]) * dirSign || a.group - bObj.group);
+
+    document.getElementById('sortMeta').textContent =
+      `${def.label} · ${state.sortDir === 'asc' ? 'Lowest to highest' : 'Highest to lowest'} · Range ${b.min}–${b.max}${def.shortUnit}`;
+
+    document.getElementById('sortBoard').innerHTML = filtered.map((g, idx) => {
+      const val = g.metrics[def.key];
+      const pct = b.max === 0 ? 10 : Math.max(4, Math.round((val / b.max) * 100));
+      const quality = def.lowerBetter ? normLowBest(val, def.key) : normHighBest(val, def.key);
+      const barBg = quality >= 0.65
+        ? 'linear-gradient(90deg, #00c4ff, #0057ff)'
+        : quality <= 0.3
+          ? 'linear-gradient(90deg, #ff7b00, #e6004c)'
+          : 'var(--ink)';
+      const valCls = quality >= 0.65 ? 'good' : quality <= 0.3 ? 'warn' : '';
+      const isPinned = state.shortlist.includes(g.group);
+      const isExpanded = state.sortExpanded === g.group;
+
+      return `
+        <div class="sort-row-card ${idx < 3 ? 'is-leader' : ''}">
+          <div class="sort-row-main">
+            <span class="sort-rank tnum">#${idx + 1}</span>
+            <div class="sort-grp">
+              <strong class="tnum">G${g.group}</strong>
+              <span class="stream-badge s-${g.stream}">S${g.stream}</span>
+            </div>
+            <div class="sort-row-meta tnum">TBL ${g.summary.tblDays} ${g.summary.tblTime.split('–')[0]} · FHE ${g.summary.fhe} · ${g.metrics.freeFri} Fri</div>
+            <div class="sort-row-bar-wrap" title="${def.label}: ${val}${def.unit}">
+              <span class="sort-row-bar" style="width:${pct}%; background:${barBg};"></span>
+            </div>
+            <div class="sort-val tnum ${valCls}">${val}${def.shortUnit}</div>
+            <div class="sort-row-actions">
+              <button class="btn xs ${isExpanded ? 'active-btn' : 'ghost'}" data-sort-preview="${g.group}">${isExpanded ? 'Hide' : 'View'}</button>
+              <button class="btn xs ghost" data-sort-a="${g.group}" title="Compare as Group A">A</button>
+              <button class="btn xs ghost" data-sort-b="${g.group}" title="Compare as Group B">B</button>
+              <button class="btn xs ${isPinned ? 'pinned' : 'ghost'}" data-sort-pin="${g.group}">${isPinned ? '★' : '☆'}</button>
+            </div>
+          </div>
+          ${isExpanded ? buildInlinePreviewHTML(g) : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
   /* ---------- Shortlist Dock ---------- */
   function renderShortlist() {
     const dock = document.getElementById('shortlistDock');
@@ -908,6 +1002,7 @@
     renderShortlist();
     if (state.tab === 'finder') renderFinderResults();
     if (state.tab === 'matrix') renderMatrix();
+    if (state.tab === 'sort') renderSortView();
   }
 
   /* ---------- Navigation & Hash ---------- */
@@ -920,6 +1015,7 @@
     if (tabName === 'finder') renderFinderResults();
     if (tabName === 'compare') renderCompare();
     if (tabName === 'matrix') renderMatrix();
+    if (tabName === 'sort') renderSortView();
   }
 
   function openCompare(a, b) {
@@ -936,6 +1032,8 @@
       history.replaceState(null, '', `#compare=${state.compareA},${state.compareB}${wPart}`);
     } else if (state.tab === 'matrix') {
       history.replaceState(null, '', '#all');
+    } else if (state.tab === 'sort') {
+      history.replaceState(null, '', `#sort=${state.sortMetric}&dir=${state.sortDir}`);
     } else {
       history.replaceState(null, '', '#find');
     }
@@ -955,6 +1053,11 @@
       state.tab = 'compare';
     } else if (h === 'all') {
       state.tab = 'matrix';
+    } else if (h.startsWith('sort=')) {
+      const [mPart, dirPart] = h.slice(5).split('&');
+      if (SORT_METRICS.some(m => m.key === mPart)) state.sortMetric = mPart;
+      if (dirPart && (dirPart === 'dir=asc' || dirPart === 'dir=desc')) state.sortDir = dirPart.slice(4);
+      state.tab = 'sort';
     }
   }
 
@@ -1047,10 +1150,11 @@
     document.querySelectorAll('[data-jump-sort]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.jumpSort;
-        state.matrixSort = key;
-        state.matrixDir = (key === 'freeFri' || key === 'freeTotal') ? -1 : 1;
-        state.matrixStream = 'ALL';
-        switchTab('matrix');
+        const def = SORT_METRICS.find(m => m.key === key) || SORT_METRICS[0];
+        state.sortMetric = def.key;
+        state.sortDir = def.lowerBetter ? 'asc' : 'desc';
+        state.sortStream = 'ALL';
+        switchTab('sort');
         updateHash();
       });
     });
@@ -1151,7 +1255,7 @@
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const delta = e.key === 'ArrowRight' ? 1 : -1;
 
-      if (state.tab === 'finder' && state.expandedInline !== null) {
+      if ((state.tab === 'finder' && state.expandedInline !== null) || (state.tab === 'sort' && state.sortExpanded !== null)) {
         e.preventDefault();
         if (state.previewMode === 'all') {
           state.previewMode = 'week';
@@ -1159,7 +1263,8 @@
         } else {
           state.previewWeek = Math.min(16, Math.max(1, state.previewWeek + delta));
         }
-        renderFinderResults();
+        if (state.tab === 'finder') renderFinderResults();
+        else renderSortView();
       } else if (state.tab === 'compare') {
         e.preventDefault();
         state.week = Math.min(16, Math.max(0, state.week + delta));
@@ -1237,6 +1342,72 @@
       if (btnB) { state.compareB = Number(btnB.dataset.setB); switchTab('compare'); updateHash(); return; }
       const btnP = e.target.closest('[data-pin-m]');
       if (btnP) togglePin(Number(btnP.dataset.pinM));
+    });
+
+    // Sort tab controls
+    document.getElementById('sortMetricPills').addEventListener('click', e => {
+      const btn = e.target.closest('[data-sort-metric]');
+      if (!btn) return;
+      const key = btn.dataset.sortMetric;
+      const def = SORT_METRICS.find(m => m.key === key);
+      if (state.sortMetric === key) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortMetric = key;
+        state.sortDir = def && !def.lowerBetter ? 'desc' : 'asc';
+      }
+      renderSortView();
+      updateHash();
+    });
+
+    document.getElementById('sortDirSeg').addEventListener('click', e => {
+      const btn = e.target.closest('[data-sort-dir]');
+      if (!btn) return;
+      state.sortDir = btn.dataset.sortDir;
+      renderSortView();
+      updateHash();
+    });
+
+    document.getElementById('sortStreamFilters').addEventListener('click', e => {
+      const btn = e.target.closest('[data-sort-stream]');
+      if (!btn) return;
+      state.sortStream = btn.dataset.sortStream;
+      renderSortView();
+    });
+
+    document.getElementById('sortBoard').addEventListener('click', e => {
+      const modeBtn = e.target.closest('[data-pv-mode]');
+      if (modeBtn) { state.previewMode = modeBtn.dataset.pvMode; renderSortView(); return; }
+      const stepBtn = e.target.closest('[data-pv-step]');
+      if (stepBtn) {
+        state.previewMode = 'week';
+        state.previewWeek = Math.min(16, Math.max(1, state.previewWeek + Number(stepBtn.dataset.pvStep)));
+        renderSortView();
+        return;
+      }
+      const wkPip = e.target.closest('[data-pv-week]');
+      if (wkPip) { state.previewMode = 'week'; state.previewWeek = Number(wkPip.dataset.pvWeek); renderSortView(); return; }
+
+      const pv = e.target.closest('[data-sort-preview]');
+      if (pv) {
+        const g = Number(pv.dataset.sortPreview);
+        state.sortExpanded = state.sortExpanded === g ? null : g;
+        renderSortView();
+        return;
+      }
+      const btnA = e.target.closest('[data-sort-a]');
+      if (btnA) { state.compareA = Number(btnA.dataset.sortA); switchTab('compare'); updateHash(); return; }
+      const btnB = e.target.closest('[data-sort-b]');
+      if (btnB) { state.compareB = Number(btnB.dataset.sortB); switchTab('compare'); updateHash(); return; }
+      const btnP = e.target.closest('[data-sort-pin]');
+      if (btnP) togglePin(Number(btnP.dataset.sortPin));
+    });
+
+    document.getElementById('sortBoard').addEventListener('change', e => {
+      if (e.target.matches('[data-pv-wc]')) {
+        state.previewWholeCohort = e.target.checked;
+        renderSortView();
+      }
     });
 
     // Shortlist dock
