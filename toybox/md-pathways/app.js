@@ -47,22 +47,13 @@
     {
       id: 'avoid10am',
       title: 'Avoid 10am starts',
-      range: '6–49 days',
+      range: '6–49 · incl. pracs',
+      hasSeparatePracs: true,
       options: [
         { v: 0, label: 'Any' },
         { v: 1, label: 'Mild' },
         { v: 2, label: 'Strong' },
         { v: 3, label: 'Max' },
-      ],
-    },
-    {
-      id: 'avoid10amPracs',
-      title: 'Avoid 10am pracs',
-      range: '0–14 pracs',
-      options: [
-        { v: 0, label: 'Any' },
-        { v: 1, label: 'Later' },
-        { v: 2, label: 'Zero 10am' },
       ],
     },
     {
@@ -121,13 +112,19 @@
     },
   ];
 
+  const PRACS_OPTIONS = [
+    { v: 0, label: 'Any' },
+    { v: 1, label: 'Later' },
+    { v: 2, label: 'Zero 10am' },
+  ];
+
   const PRESETS = {
-    balanced:    { avoid10am: 1, avoid10amPracs: 1, freeFri: 1, avoidLate: 1, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
-    sleepin:     { avoid10am: 3, avoid10amPracs: 2, freeFri: 0, avoidLate: 0, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
-    no10ampracs: { avoid10am: 1, avoid10amPracs: 2, freeFri: 1, avoidLate: 1, avoidGaps: 0, tblStream: 'any', freeWeekday: 'none' },
-    fridays:     { avoid10am: 1, avoid10amPracs: 0, freeFri: 3, avoidLate: 1, avoidGaps: 1, tblStream: 'tueThu', freeWeekday: 'Fri' },
-    earlyhome:   { avoid10am: 0, avoid10amPracs: 0, freeFri: 1, avoidLate: 2, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
-    nogaps:      { avoid10am: 1, avoid10amPracs: 0, freeFri: 0, avoidLate: 1, avoidGaps: 2, tblStream: 'any', freeWeekday: 'none' },
+    balanced:    { avoid10am: 1, separatePracs: false, avoid10amPracs: 0, freeFri: 1, avoidLate: 1, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
+    sleepin:     { avoid10am: 3, separatePracs: false, avoid10amPracs: 0, freeFri: 0, avoidLate: 0, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
+    no10ampracs: { avoid10am: 1, separatePracs: true,  avoid10amPracs: 2, freeFri: 1, avoidLate: 1, avoidGaps: 0, tblStream: 'any', freeWeekday: 'none' },
+    fridays:     { avoid10am: 1, separatePracs: false, avoid10amPracs: 0, freeFri: 3, avoidLate: 1, avoidGaps: 1, tblStream: 'tueThu', freeWeekday: 'Fri' },
+    earlyhome:   { avoid10am: 0, separatePracs: false, avoid10amPracs: 0, freeFri: 1, avoidLate: 2, avoidGaps: 1, tblStream: 'any', freeWeekday: 'none' },
+    nogaps:      { avoid10am: 1, separatePracs: false, avoid10amPracs: 0, freeFri: 0, avoidLate: 1, avoidGaps: 2, tblStream: 'any', freeWeekday: 'none' },
   };
 
   /* ---------- App State ---------- */
@@ -188,7 +185,7 @@
   function scoreGroups() {
     const p = state.prefs;
     const w10 = [0, 1.0, 2.2, 3.8][p.avoid10am];
-    const w10p = [0, 1.1, 2.6][p.avoid10amPracs];
+    const w10p = p.separatePracs ? [0, 1.1, 2.6][p.avoid10amPracs] : 0;
     const wFri = [0, 1.0, 2.2, 3.8][p.freeFri];
     const wLate = [0, 1.1, 2.6][p.avoidLate];
     const wGap = [0, 0.9, 2.2][p.avoidGaps];
@@ -261,6 +258,32 @@
           ${o.label}
         </button>
       `).join('');
+
+      let extraHTML = '';
+      if (q.hasSeparatePracs) {
+        const sepOn = !!state.prefs.separatePracs;
+        const pracBtns = PRACS_OPTIONS.map(o => `
+          <button type="button" class="choice-btn" data-qid="avoid10amPracs" data-val="${o.v}" aria-pressed="${String(state.prefs.avoid10amPracs) === String(o.v)}">
+            ${o.label}
+          </button>
+        `).join('');
+        extraHTML = `
+          <label class="q-sub-toggle">
+            <input type="checkbox" id="chkSeparatePracs" ${sepOn ? 'checked' : ''}>
+            <span>Separate pracs</span>
+          </label>
+          ${sepOn ? `
+            <div class="q-sub-panel">
+              <div class="q-header" style="margin-bottom:5px;">
+                <span class="q-title" style="font-size:11.5px;">10am pracs only</span>
+                <span class="q-range tnum">0–14</span>
+              </div>
+              <div class="choice-row">${pracBtns}</div>
+            </div>
+          ` : ''}
+        `;
+      }
+
       return `
         <div class="q-block">
           <div class="q-header">
@@ -268,6 +291,7 @@
             <span class="q-range tnum">${q.range}</span>
           </div>
           <div class="choice-row ${q.wide ? 'wrap-5' : ''}">${btns}</div>
+          ${extraHTML}
         </div>
       `;
     }).join('');
@@ -394,17 +418,19 @@
             </div>
           </div>
 
-          <div class="rc-metrics tnum">
+          <div class="rc-metrics ${state.prefs.separatePracs ? 'cols-5' : ''} tnum">
             <div class="rc-stat ${m.starts10am <= 18 ? 'good' : m.starts10am >= 38 ? 'warn' : ''}">
               <span class="k">10am starts</span>
-              <span class="v">${m.starts10am}</span>
+              <span class="v">${m.starts10am}${state.prefs.separatePracs ? '' : `<span class="v-sub">(${m.pracs10am}p)</span>`}</span>
               <div class="bar"><i style="width:${Math.max(6, s10Pct)}%"></i></div>
             </div>
+            ${state.prefs.separatePracs ? `
             <div class="rc-stat ${m.pracs10am === 0 ? 'good' : m.pracs10am >= 11 ? 'warn' : ''}">
               <span class="k">10am pracs</span>
               <span class="v">${m.pracs10am}</span>
               <div class="bar"><i style="width:${Math.max(4, sp10Pct)}%"></i></div>
             </div>
+            ` : ''}
             <div class="rc-stat ${m.freeFri >= 8 ? 'good' : m.freeFri <= 2 ? 'warn' : ''}">
               <span class="k">Free Fri</span>
               <span class="v">${m.freeFri} / 16</span>
@@ -1048,8 +1074,20 @@
       renderFinderResults();
     });
 
+    document.getElementById('quizQuestions').addEventListener('change', e => {
+      if (e.target.id === 'chkSeparatePracs') {
+        state.prefs.separatePracs = e.target.checked;
+        if (state.prefs.separatePracs && state.prefs.avoid10amPracs === 0) {
+          state.prefs.avoid10amPracs = 1;
+        }
+        state.activePreset = null;
+        renderQuiz();
+        renderFinderResults();
+      }
+    });
+
     document.getElementById('quizResetBtn').addEventListener('click', () => {
-      state.prefs = { avoid10am: 0, avoid10amPracs: 0, freeFri: 0, avoidLate: 0, avoidGaps: 0, tblStream: 'any', freeWeekday: 'none' };
+      state.prefs = { avoid10am: 0, separatePracs: false, avoid10amPracs: 0, freeFri: 0, avoidLate: 0, avoidGaps: 0, tblStream: 'any', freeWeekday: 'none' };
       state.activePreset = null;
       renderQuiz();
       renderFinderResults();
