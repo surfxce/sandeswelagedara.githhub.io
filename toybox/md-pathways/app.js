@@ -303,29 +303,41 @@
       ? `
         <div class="pv-stepper">
           <button type="button" class="step-arrow" data-pv-step="-1" ${state.previewWeek <= 1 ? 'disabled' : ''} aria-label="Previous week">←</button>
-          <span class="pv-week-label tnum">Week ${state.previewWeek} / 16</span>
+          <span class="pv-week-label tnum">Week ${String(state.previewWeek).padStart(2, '0')} / 16</span>
           <button type="button" class="step-arrow" data-pv-step="1" ${state.previewWeek >= 16 ? 'disabled' : ''} aria-label="Next week">→</button>
         </div>
-        <span class="pv-summary-pill tnum">${summarizeWeek(g, state.previewWeek)}</span>
       `
-      : `<span class="pv-summary-pill">All 16 weeks overlaid (Excel view)</span>`;
+      : '';
+
+    const subbarHTML = isWeekMode
+      ? `
+        <div class="pv-subbar">
+          <span class="pv-summary-pill tnum">${summarizeWeek(g, state.previewWeek)}</span>
+          <span class="kbd-hint">← → keys</span>
+        </div>
+      `
+      : `
+        <div class="pv-subbar">
+          <span class="pv-summary-pill">All 16 weeks overlaid (Excel view)</span>
+        </div>
+      `;
 
     return `
       <div class="inline-tt-wrap">
         <div class="pv-toolbar">
-          <div class="pv-mode-seg" role="group" aria-label="Timetable view mode">
-            <button type="button" data-pv-mode="all" aria-pressed="${!isWeekMode}">All weeks</button>
-            <button type="button" data-pv-mode="week" aria-pressed="${isWeekMode}">Week by week</button>
+          <div class="pv-left">
+            <div class="pv-mode-seg" role="group" aria-label="Timetable view mode">
+              <button type="button" data-pv-mode="all" aria-pressed="${!isWeekMode}">All weeks</button>
+              <button type="button" data-pv-mode="week" aria-pressed="${isWeekMode}">Week by week</button>
+            </div>
+            ${stepperHTML}
           </div>
-          ${stepperHTML}
-          <div class="pv-right">
-            ${isWeekMode ? '<span class="kbd-hint">← → keys</span>' : ''}
-            <label class="toggle-pill ${state.previewWholeCohort ? 'active' : ''}" style="padding:3px 9px; font-size:11px;">
-              <input type="checkbox" data-pv-wc ${state.previewWholeCohort ? 'checked' : ''}>
-              <span>Whole Cohort</span>
-            </label>
-          </div>
+          <label class="toggle-pill pv-wc-toggle ${state.previewWholeCohort ? 'active' : ''}">
+            <input type="checkbox" data-pv-wc ${state.previewWholeCohort ? 'checked' : ''}>
+            <span>Whole Cohort</span>
+          </label>
         </div>
+        ${subbarHTML}
         ${pipsHTML}
         ${buildSingleTimetableHTML(g, {
           week: activeWeek,
